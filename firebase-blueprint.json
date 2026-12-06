@@ -1,0 +1,349 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted administrator lookup record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with isolated PII and server-enforced role.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Published or draft QuettaSoft technology service.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "index": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "shortSummary": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "detailedDescription": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "deliverables": { "type": "array" },
+        "idealClients": { "type": "array" },
+        "benefits": { "type": "array" },
+        "accentColor": { "type": "string", "enum": ["electric", "cyan", "violet"] },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "index", "title", "shortSummary", "detailedDescription", "deliverables", "idealClients", "benefits", "accentColor", "published", "updatedAt"]
+    },
+    "CourseItem": {
+      "title": "CourseItem",
+      "description": "Course catalogue entry managed by QuettaSoft administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["Web Development", "Python Programming", "Full Stack Development", "Computer Fundamentals", "MS Office"]
+        },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "overview": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "level": { "type": "string", "enum": ["Foundation", "Beginner", "Intermediate"] },
+        "duration": { "type": "string", "maxLength": 120 },
+        "fee": { "type": "string", "maxLength": 120 },
+        "prerequisites": { "type": "string", "maxLength": 300 },
+        "learningFocus": { "type": "array" },
+        "syllabusNote": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "isPlaceholder": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "category", "shortDescription", "overview", "level", "learningFocus", "syllabusNote", "featured", "published", "isPlaceholder", "updatedAt"]
+    },
+    "CourseModule": {
+      "title": "CourseModule",
+      "description": "Ordered module belonging to a course.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "courseId", "orderIndex", "title", "description", "published", "updatedAt"]
+    },
+    "CourseLesson": {
+      "title": "CourseLesson",
+      "description": "Protected course lesson accessible only to approved enrolled students and administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "lessonType": { "type": "string", "enum": ["text", "video", "resource"] },
+        "content": { "type": "string", "maxLength": 15000 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "resourceUrl": { "type": "string", "maxLength": 500 },
+        "resourceLabel": { "type": "string", "maxLength": 120 },
+        "durationLabel": { "type": "string", "maxLength": 60 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "courseId", "moduleId", "orderIndex", "title", "summary", "lessonType", "content", "published", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Student course enrolment request and approval state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+__[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 200 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseSlug": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "courseTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "note": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "completed"] },
+        "paymentStatus": { "type": "string", "enum": ["not_required", "pending", "verified", "waived"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "adminRemarks": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentUid", "studentName", "studentEmail", "courseId", "courseSlug", "courseTitle", "status", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Per-student lesson completion record gated by approved enrolment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+__[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentUid", "courseId", "moduleId", "lessonId", "completed", "completedAt", "updatedAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Portfolio project or Concept Demo entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["Web Development", "AI Automation", "Education Systems", "Database Engineering"]
+        },
+        "badgeType": { "type": "string", "enum": ["Concept Demo", "Verified Deployment"] },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "problem": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "solution": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "technologies": { "type": "array" },
+        "outcomeNote": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "category", "badgeType", "summary", "problem", "solution", "technologies", "outcomeNote", "featured", "published", "updatedAt"]
+    },
+    "UpdatePost": {
+      "title": "UpdatePost",
+      "description": "Company news and course/service announcement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "body": { "type": "array" },
+        "category": {
+          "type": "string",
+          "enum": ["Company News", "New Courses", "Course Announcements", "Service Updates", "General Announcements"]
+        },
+        "publishDate": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "pinned": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "summary", "body", "category", "publishDate", "pinned", "published", "isSample", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Validated business or course enquiry submitted via Contact form.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": { "type": "string", "maxLength": 32 },
+        "organization": { "type": "string", "maxLength": 160 },
+        "inquiryType": {
+          "type": "string",
+          "enum": ["Business Service", "Course Enquiry", "General"]
+        },
+        "interest": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "minLength": 15, "maxLength": 2500 },
+        "consent": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_progress", "responded", "closed"]
+        },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "submittedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "inquiryType", "message", "consent", "status", "createdAt", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Editable public company metadata and announcement banner settings.",
+      "type": "object",
+      "properties": {
+        "visibility": { "type": "string", "enum": ["public"] },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "phoneDisplay": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "whatsappHref": { "type": "string", "minLength": 10, "maxLength": 200 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "seededAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visibility", "tagline", "phoneDisplay", "whatsappHref", "location", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted administrator grant records."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles with isolated PII and role lock."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "QuettaSoft technology services catalogue."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseItem" },
+      "description": "QuettaSoft technology courses catalogue."
+    },
+    "/courses/{courseId}/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/CourseModule" },
+      "description": "Ordered syllabus modules belonging to a course."
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/CourseLesson" },
+      "description": "Enrolment-gated course lessons and learning materials."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Student course enrolment requests and admin approval status."
+    },
+    "/lessonProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "Student lesson completion tracking records."
+    },
+    "/portfolioProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Portfolio blueprints and verified deployments."
+    },
+    "/updates/{updateId}": {
+      "schema": { "$ref": "#/entities/UpdatePost" },
+      "description": "Public announcements and company news."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Visitor contact and quote enquiries (write-only for public, read/manage for admin)."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Editable public site configuration."
+    }
+  }
+}

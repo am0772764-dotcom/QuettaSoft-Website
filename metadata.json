@@ -1,0 +1,6 @@
+{
+  "name": "QuettaSoft",
+  "description": "AI-enabled technology solutions and practical IT education in Quetta, Pakistan. Empowering Businesses. Enabling Futures.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
