@@ -5,27 +5,10 @@
       "description": "Trusted administrator lookup record keyed by Firebase Auth UID.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "minLength": 5,
-          "maxLength": 200
-        },
-        "grantedBy": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 200 },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "grantedBy", "createdAt"]
     },
@@ -34,53 +17,21 @@
       "description": "Authenticated user profile with isolated PII and server-enforced role.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "displayName": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 120
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "minLength": 5,
-          "maxLength": 200
-        },
-        "phone": {
-          "type": "string",
-          "maxLength": 32
-        },
-        "organization": {
-          "type": "string",
-          "maxLength": 160
-        },
-        "role": {
-          "type": "string",
-          "enum": ["student", "admin"]
-        },
-        "status": {
-          "type": "string",
-          "enum": ["active", "suspended"]
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "organization": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "displayName", "email", "role", "status", "createdAt", "updatedAt"]
     },
     "ServiceItem": {
       "title": "ServiceItem",
-      "description": "Published or draft QuettaSoft technology service.",
+      "description": "Published or draft QuettaSoft agency technology service.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -92,7 +43,9 @@
         "deliverables": { "type": "array" },
         "idealClients": { "type": "array" },
         "benefits": { "type": "array" },
-        "accentColor": { "type": "string", "enum": ["electric", "cyan", "violet"] },
+        "iconName": { "type": "string", "maxLength": 40 },
+        "startingPrice": { "type": "string", "maxLength": 60 },
+        "accentColor": { "type": "string", "enum": ["electric", "cyan", "violet", "teal", "navy"] },
         "published": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -106,10 +59,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "slug": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
         "title": { "type": "string", "minLength": 2, "maxLength": 160 },
-        "category": {
-          "type": "string",
-          "enum": ["Web Development", "Python Programming", "Full Stack Development", "Computer Fundamentals", "MS Office"]
-        },
+        "category": { "type": "string", "enum": ["Web Development", "Python Programming", "Full Stack Development", "Computer Fundamentals", "MS Office"] },
         "shortDescription": { "type": "string", "minLength": 10, "maxLength": 500 },
         "overview": { "type": "string", "minLength": 10, "maxLength": 3000 },
         "level": { "type": "string", "enum": ["Foundation", "Beginner", "Intermediate"] },
@@ -202,7 +152,7 @@
     },
     "PortfolioProject": {
       "title": "PortfolioProject",
-      "description": "Portfolio project or Concept Demo entry.",
+      "description": "Portfolio project and concept demo entry managed from the Admin Portal.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -210,19 +160,71 @@
         "title": { "type": "string", "minLength": 2, "maxLength": 160 },
         "category": {
           "type": "string",
-          "enum": ["Web Development", "AI Automation", "Education Systems", "Database Engineering"]
+          "enum": ["Website", "App", "E-Commerce", "Web Development", "AI Automation", "Education Systems", "Database Engineering"]
         },
-        "badgeType": { "type": "string", "enum": ["Concept Demo", "Verified Deployment"] },
+        "badgeType": { "type": "string", "enum": ["Concept / Demo", "Concept Demo", "Verified Deployment"] },
         "summary": { "type": "string", "minLength": 10, "maxLength": 500 },
         "problem": { "type": "string", "minLength": 10, "maxLength": 2000 },
         "solution": { "type": "string", "minLength": 10, "maxLength": 2000 },
         "technologies": { "type": "array" },
         "outcomeNote": { "type": "string", "maxLength": 500 },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "imagePreset": { "type": "string", "maxLength": 60 },
         "featured": { "type": "boolean" },
         "published": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "slug", "title", "category", "badgeType", "summary", "problem", "solution", "technologies", "outcomeNote", "featured", "published", "updatedAt"]
+    },
+    "PricingPlan": {
+      "title": "PricingPlan",
+      "description": "Agency pricing tier displayed on the QuettaSoft Pricing section.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "priceLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "billingNote": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "features": { "type": "array" },
+        "ctaLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "popular": { "type": "boolean" },
+        "orderIndex": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "priceLabel", "description", "features", "ctaLabel", "popular", "orderIndex", "published", "updatedAt"]
+    },
+    "TestimonialItem": {
+      "title": "TestimonialItem",
+      "description": "Supporter or mentor quote shown in the QuettaSoft vision carousel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "rating": { "type": "integer" },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 6 },
+        "orderIndex": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientName", "businessName", "quote", "rating", "initials", "orderIndex", "published", "updatedAt"]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Frequently asked question for the agency FAQ accordion.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "question": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "answer": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "orderIndex": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "question", "answer", "orderIndex", "published", "updatedAt"]
     },
     "UpdatePost": {
       "title": "UpdatePost",
@@ -248,7 +250,7 @@
     },
     "Inquiry": {
       "title": "Inquiry",
-      "description": "Validated business or course enquiry submitted via Contact form.",
+      "description": "Validated business quote or contact enquiry submitted via Contact form.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -267,7 +269,8 @@
           "enum": ["Business Service", "Course Enquiry", "General"]
         },
         "interest": { "type": "string", "maxLength": 160 },
-        "message": { "type": "string", "minLength": 15, "maxLength": 2500 },
+        "budget": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2500 },
         "consent": { "type": "boolean" },
         "status": {
           "type": "string",
@@ -280,9 +283,28 @@
       },
       "required": ["id", "name", "email", "inquiryType", "message", "consent", "status", "createdAt", "updatedAt"]
     },
+    "ProjectRequest": {
+      "title": "ProjectRequest",
+      "description": "Client project request submitted from the protected User Dashboard and optionally synced to Google Sheets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 200 },
+        "projectType": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "budget": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2500 },
+        "status": { "type": "string", "enum": ["pending", "in_review", "approved", "completed"] },
+        "sheetSyncedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "userEmail", "projectType", "budget", "message", "status", "createdAt", "updatedAt"]
+    },
     "SiteSettings": {
       "title": "SiteSettings",
-      "description": "Editable public company metadata and announcement banner settings.",
+      "description": "Editable public company profile, hero copy, stats, contact info, and social links.",
       "type": "object",
       "properties": {
         "visibility": { "type": "string", "enum": ["public"] },
@@ -290,6 +312,18 @@
         "phoneDisplay": { "type": "string", "minLength": 5, "maxLength": 32 },
         "whatsappHref": { "type": "string", "minLength": 10, "maxLength": 200 },
         "location": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 200 },
+        "officeTimings": { "type": "string", "maxLength": 120 },
+        "heroBadge": { "type": "string", "maxLength": 120 },
+        "heroHeadline": { "type": "string", "maxLength": 200 },
+        "heroSubtext": { "type": "string", "maxLength": 300 },
+        "statsProjects": { "type": "string", "maxLength": 32 },
+        "statsClients": { "type": "string", "maxLength": 32 },
+        "statsYears": { "type": "string", "maxLength": 32 },
+        "statsSupport": { "type": "string", "maxLength": 32 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
         "seededAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -307,7 +341,7 @@
     },
     "/services/{serviceId}": {
       "schema": { "$ref": "#/entities/ServiceItem" },
-      "description": "QuettaSoft technology services catalogue."
+      "description": "QuettaSoft agency services catalogue."
     },
     "/courses/{courseId}": {
       "schema": { "$ref": "#/entities/CourseItem" },
@@ -331,7 +365,19 @@
     },
     "/portfolioProjects/{projectId}": {
       "schema": { "$ref": "#/entities/PortfolioProject" },
-      "description": "Portfolio blueprints and verified deployments."
+      "description": "Portfolio case studies and deployments."
+    },
+    "/pricingPlans/{planId}": {
+      "schema": { "$ref": "#/entities/PricingPlan" },
+      "description": "Agency service packages and pricing plans."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/TestimonialItem" },
+      "description": "Client testimonials and 5-star reviews."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "Frequently asked questions managed by admin."
     },
     "/updates/{updateId}": {
       "schema": { "$ref": "#/entities/UpdatePost" },
@@ -340,6 +386,10 @@
     "/inquiries/{inquiryId}": {
       "schema": { "$ref": "#/entities/Inquiry" },
       "description": "Visitor contact and quote enquiries (write-only for public, read/manage for admin)."
+    },
+    "/project_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ProjectRequest" },
+      "description": "Authenticated user project requests managed in the client dashboard and synced to Google Sheets."
     },
     "/siteSettings/{settingId}": {
       "schema": { "$ref": "#/entities/SiteSettings" },

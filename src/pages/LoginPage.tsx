@@ -1,24 +1,26 @@
-import { useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Eye,
+  EyeOff,
   Loader2,
-  LogOut,
+  Lock,
+  Mail,
   ShieldCheck,
-  UserCheck,
+  Sparkles,
 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { BrandLogo } from '../components/BrandLogo';
+import { getReadableErrorMessage } from '../lib/firestoreErrors';
 
-interface LoginPageProps {
-  mode: 'login' | 'register';
-}
-
-function GoogleIcon() {
+function GoogleGIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="gsi-material-button-icon" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
@@ -39,194 +41,379 @@ function GoogleIcon() {
   );
 }
 
-export function LoginPage({ mode }: LoginPageProps) {
-  const isRegister = mode === 'register';
+export function LoginPage() {
   usePageMeta({
-    title: isRegister ? 'Student Registration' : 'Sign In',
+    title: 'Login | QuettaSoft',
     description:
-      'Sign in or register for a QuettaSoft account using verified Google Authentication.',
+      'Sign in to your QuettaSoft client dashboard to request projects, track progress, and sync with Google Sheets.',
     noIndex: true,
   });
 
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const {
     authReady,
     firebaseUser,
-    profile,
-    isAdmin,
     authError,
+    signInWithEmail,
     signInWithGoogle,
-    signOut,
+    sendPasswordReset,
   } = useAuth();
-  const [busy, setBusy] = useState(false);
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [busyEmail, setBusyEmail] = useState(false);
+  const [busyGoogle, setBusyGoogle] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+
+  const [resetMode, setResetMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetSuccess, setResetSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authReady && firebaseUser) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [authReady, firebaseUser, navigate]);
+
+  const handleEmailLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+
+    if (!email.trim() || !password) {
+      setLocalError('Please enter both your email address and password.');
+      return;
+    }
+
+    setBusyEmail(true);
+    try {
+      await signInWithEmail(email, password, rememberMe);
+      showToast('Welcome back to QuettaSoft!');
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setLocalError(getReadableErrorMessage(err, 'Incorrect password. Try again.'));
+    } finally {
+      setBusyEmail(false);
+    }
+  };
 
   const handleGoogleSignIn = async () => {
     setLocalError(null);
-    setBusy(true);
+    setBusyGoogle(true);
     try {
       await signInWithGoogle();
-      navigate('/student');
+      showToast('Signed in with Google successfully!');
+      navigate('/dashboard', { replace: true });
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Unable to sign in.');
+      setLocalError(
+        getReadableErrorMessage(err, 'Unable to sign in with Google right now.')
+      );
     } finally {
-      setBusy(false);
+      setBusyGoogle(false);
+    }
+  };
+
+  const handleForgotPassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+    setResetSuccess(null);
+
+    const targetEmail = (resetEmail || email).trim();
+    if (!targetEmail || !targetEmail.includes('@')) {
+      setLocalError('Please enter a valid email address to reset your password.');
+      return;
+    }
+
+    setResetBusy(true);
+    try {
+      await sendPasswordReset(targetEmail);
+      const msg = `Password reset link sent to ${targetEmail}. Please check your inbox.`;
+      setResetSuccess(msg);
+      showToast('Password reset email sent!');
+    } catch (err) {
+      setLocalError(
+        getReadableErrorMessage(err, 'Could not send password reset email.')
+      );
+    } finally {
+      setResetBusy(false);
     }
   };
 
   const displayError = localError || authError;
 
   return (
-    <div className="relative overflow-hidden bg-[#F8FAFD] py-16 sm:py-24">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 50% at 50% 0%, rgba(232,240,254,0.85), transparent 70%)',
-        }}
-      />
-
-      <div className="relative mx-auto max-w-md px-4 sm:px-6">
-        <div className="g-card rounded-2xl p-8 sm:p-10">
-          <div className="mb-6">
-            <BrandLogo size="sm" />
-          </div>
-
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#4285F4]">
-            QuettaSoft Accounts
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#202124] sm:text-3xl">
-            {isRegister
-              ? 'Create Your Student Account'
-              : 'Sign In to QuettaSoft'}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#5F6368]">
-            {isRegister
-              ? 'New accounts are automatically created with a standard student role and verified Google identity.'
-              : 'Access your student learning portal, course enrolments, or authorized administration workspace.'}
-          </p>
-
-          {displayError && (
+    <div className="min-h-[calc(100vh-74px)] bg-[#F4F6F8] py-10 sm:py-16 dark:bg-[#06101F]">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <div className="overflow-hidden rounded-3xl border border-[#E5E9F0] bg-white shadow-[0_24px_60px_rgba(10,25,49,0.1)] lg:grid lg:grid-cols-12 dark:border-[#1E3354] dark:bg-[#0D1E38]">
+          {/* Left Navy Startup Panel */}
+          <div className="relative flex flex-col justify-between bg-[#0A1931] p-8 text-white sm:p-10 lg:col-span-5">
             <div
-              role="alert"
-              className="mt-5 flex items-start gap-3 rounded-xl border border-[#D93025]/30 bg-[#FCE8E6] p-4 text-sm text-[#D93025]"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{displayError}</span>
-            </div>
-          )}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                background:
+                  'radial-gradient(circle at 20% 20%, rgba(0,194,168,0.45), transparent 60%)',
+              }}
+            />
 
-          {!authReady ? (
-            <div className="mt-8 flex items-center gap-3 text-sm text-[#5F6368]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#4285F4]" />
-              <span>Checking authentication session...</span>
-            </div>
-          ) : firebaseUser ? (
-            <div className="mt-7 space-y-5">
-              <div className="rounded-xl border border-[#DADCE0] bg-[#F8FAFD] p-5">
-                <div className="flex items-center gap-3">
-                  <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8F0FE] text-[#4285F4]">
-                    <UserCheck className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#202124]">
-                      {profile?.displayName ||
-                        firebaseUser.displayName ||
-                        'Signed In'}
-                    </p>
-                    <p className="truncate text-xs text-[#5F6368]">
-                      {firebaseUser.email}
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-3 text-xs text-[#5F6368]">
-                  Role:{' '}
-                  <span className="font-semibold text-[#174EA6]">
-                    {isAdmin ? 'Administrator' : 'Student'}
-                  </span>
-                </p>
-              </div>
+            <div className="relative">
+              <BrandLogo size="md" variant="dark" showTagline={true} />
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to="/student"
-                  className="g-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
-                >
-                  <span>Student Dashboard</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                {isAdmin && (
-                  <Link
-                    to="/admin"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#D2E3FC] bg-[#E8F0FE] px-4 py-2.5 text-sm font-semibold text-[#174EA6] hover:bg-[#D2E3FC]/60 transition-colors"
-                  >
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>Admin Portal</span>
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  className="g-btn-secondary inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-[#5F6368]"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-7 space-y-5">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={handleGoogleSignIn}
-                className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-lg border border-[#DADCE0] bg-white px-5 py-3 text-sm font-semibold text-[#202124] shadow-sm hover:bg-[#F8FAFD] hover:border-[#AECBFA] transition-colors disabled:opacity-60"
-              >
-                {busy ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin text-[#4285F4]" />
-                    <span>Signing in with Google...</span>
-                  </>
-                ) : (
-                  <>
-                    <GoogleIcon />
-                    <span>Continue with Google</span>
-                  </>
-                )}
-              </button>
+              <span className="mt-8 inline-flex items-center gap-2 rounded-lg border border-[#00C2A8]/35 bg-[#00C2A8]/15 px-3 py-1 text-xs font-semibold text-[#00C2A8]">
+                <Sparkles className="h-3.5 w-3.5" />
+                Client &amp; Startup Portal
+              </span>
 
-              <p className="text-xs leading-relaxed text-[#5F6368]">
-                Google Sign-In ensures accounts use verified identities without
-                storing raw passwords. Students cannot self-assign administrator
-                permissions.
+              <h1 className="mt-4 font-display text-2xl font-bold leading-snug text-white sm:text-3xl">
+                Sign In to Your QuettaSoft Workspace
+              </h1>
+
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                Manage your project requests, talk directly with our developers in
+                Quetta, and export your project tracker to Google Sheets.
               </p>
 
-              <div className="border-t border-[#DADCE0] pt-4 text-xs text-[#5F6368]">
-                {isRegister ? (
-                  <span>
-                    Already have an account?{' '}
-                    <Link
-                      to="/login"
-                      className="font-semibold text-[#4285F4] hover:underline"
-                    >
-                      Sign in here
-                    </Link>
-                  </span>
-                ) : (
-                  <span>
-                    New to QuettaSoft courses?{' '}
-                    <Link
-                      to="/register"
-                      className="font-semibold text-[#4285F4] hover:underline"
-                    >
-                      Register as a student
-                    </Link>
-                  </span>
-                )}
-              </div>
+              <ul className="mt-8 space-y-4 text-sm text-slate-200">
+                <li className="flex items-start gap-3">
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#00C2A8]" />
+                  <span>Direct communication with our founders — zero middlemen.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#00C2A8]" />
+                  <span>Fast response: We reply within 1 hour on am0772764@gmail.com.</span>
+                </li>
+              </ul>
             </div>
-          )}
+
+            <div className="relative mt-10 border-t border-white/15 pt-5 text-xs text-slate-300">
+              <p>Based in Quetta, Balochistan, Pakistan</p>
+              <p className="mt-1 text-[#00C2A8]">am0772764@gmail.com · +92 319 2288680</p>
+            </div>
+          </div>
+
+          {/* Right Form Panel */}
+          <div className="p-8 sm:p-10 lg:col-span-7">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#00C2A8]">
+                  {resetMode ? 'Account Recovery' : 'Welcome Back'}
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-bold text-[#0A1931] dark:text-white">
+                  {resetMode ? 'Reset Your Password' : 'Login to Your Account'}
+                </h2>
+              </div>
+              {resetMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetMode(false);
+                    setLocalError(null);
+                    setResetSuccess(null);
+                  }}
+                  className="text-xs font-semibold text-[#00C2A8] hover:underline cursor-pointer"
+                >
+                  Back to Login
+                </button>
+              )}
+            </div>
+
+            {displayError && (
+              <div
+                role="alert"
+                className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{displayError}</span>
+              </div>
+            )}
+
+            {resetSuccess && (
+              <div
+                role="status"
+                className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#00C2A8]/40 bg-[#00C2A8]/10 p-3.5 text-sm text-[#0A1931] dark:text-slate-100"
+              >
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C2A8]" />
+                <span>{resetSuccess}</span>
+              </div>
+            )}
+
+            {!authReady ? (
+              <div className="mt-10 flex items-center gap-3 text-sm text-[#555555] dark:text-slate-300">
+                <Loader2 className="h-5 w-5 animate-spin text-[#00C2A8]" />
+                <span>Checking your session...</span>
+              </div>
+            ) : resetMode ? (
+              <form onSubmit={handleForgotPassword} className="mt-6 space-y-5">
+                <p className="text-sm text-[#555555] dark:text-slate-300">
+                  Enter the email address linked to your QuettaSoft account and we will
+                  send a password reset link.
+                </p>
+
+                <div>
+                  <label
+                    htmlFor="reset-email"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#0A1931] dark:text-slate-200"
+                  >
+                    Email Address
+                  </label>
+                  <div className="relative mt-1.5">
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#555555] dark:text-slate-400" />
+                    <input
+                      id="reset-email"
+                      type="email"
+                      required
+                      value={resetEmail || email}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="h-12 w-full rounded-xl border border-[#E5E9F0] bg-[#F4F6F8] pl-10 pr-4 text-sm text-[#0A1931] focus:border-[#00C2A8] focus:bg-white focus:outline-none dark:border-[#1E3354] dark:bg-[#112545] dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={resetBusy}
+                  className="qs-btn-teal flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                >
+                  {resetBusy && <Loader2 className="h-4 w-4 animate-spin" />}
+                  <span>Send Reset Link</span>
+                </button>
+              </form>
+            ) : (
+              <div className="mt-6 space-y-6">
+                <form onSubmit={handleEmailLogin} className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="login-email"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[#0A1931] dark:text-slate-200"
+                    >
+                      Email Address
+                    </label>
+                    <div className="relative mt-1.5">
+                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#555555] dark:text-slate-400" />
+                      <input
+                        id="login-email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="h-12 w-full rounded-xl border border-[#E5E9F0] bg-[#F4F6F8] pl-10 pr-4 text-sm text-[#0A1931] focus:border-[#00C2A8] focus:bg-white focus:outline-none dark:border-[#1E3354] dark:bg-[#112545] dark:text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="login-password"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[#0A1931] dark:text-slate-200"
+                    >
+                      Password
+                    </label>
+                    <div className="relative mt-1.5">
+                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#555555] dark:text-slate-400" />
+                      <input
+                        id="login-password"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        className="h-12 w-full rounded-xl border border-[#E5E9F0] bg-[#F4F6F8] pl-10 pr-12 text-sm text-[#0A1931] focus:border-[#00C2A8] focus:bg-white focus:outline-none dark:border-[#1E3354] dark:bg-[#112545] dark:text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#555555] hover:text-[#0A1931] dark:text-slate-300 dark:hover:text-white cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#555555] dark:text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="h-4 w-4 rounded border-[#D3DBE6] text-[#00C2A8] focus:ring-[#00C2A8]"
+                      />
+                      <span>Remember Me</span>
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetEmail(email);
+                        setLocalError(null);
+                        setResetSuccess(null);
+                        setResetMode(true);
+                      }}
+                      className="text-xs font-semibold text-[#00C2A8] hover:underline cursor-pointer"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={busyEmail || busyGoogle}
+                    className="qs-btn-teal flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                  >
+                    {busyEmail && <Loader2 className="h-4 w-4 animate-spin" />}
+                    <span>Login</span>
+                  </button>
+                </form>
+
+                <div className="relative flex items-center py-1">
+                  <div className="flex-grow border-t border-[#E5E9F0] dark:border-[#1E3354]" />
+                  <span className="mx-3 shrink-0 text-xs font-semibold uppercase tracking-wider text-[#555555] dark:text-slate-400">
+                    OR
+                  </span>
+                  <div className="flex-grow border-t border-[#E5E9F0] dark:border-[#1E3354]" />
+                </div>
+
+                <button
+                  type="button"
+                  disabled={busyGoogle || busyEmail}
+                  onClick={() => void handleGoogleSignIn()}
+                  className="gsi-material-button disabled:opacity-60"
+                >
+                  <span className="gsi-material-button-content-wrapper">
+                    {busyGoogle ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-[#00C2A8]" />
+                    ) : (
+                      <GoogleGIcon />
+                    )}
+                    <span>
+                      {busyGoogle ? 'Signing in with Google...' : 'Sign in with Google'}
+                    </span>
+                  </span>
+                </button>
+
+                <p className="border-t border-[#E5E9F0] pt-5 text-center text-sm text-[#555555] dark:border-[#1E3354] dark:text-slate-300">
+                  New to QuettaSoft?{' '}
+                  <Link
+                    to="/signup"
+                    className="font-semibold text-[#00C2A8] hover:underline"
+                  >
+                    Create an Account (Sign Up)
+                  </Link>
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -18,24 +18,33 @@ import { handleFirestoreError, OperationType } from './firestoreErrors';
 import {
   BRAND_INFO,
   COURSES,
+  FAQS,
   PORTFOLIO_PROJECTS,
+  PRICING_PLANS,
   SERVICES,
+  TESTIMONIALS,
   UPDATES,
 } from '../data/siteContent';
 import type {
   AccountStatus,
+  AdminRecord,
   CourseItem,
   CourseLesson,
   CourseModule,
   EnrollmentRecord,
   EnrollmentStatus,
+  FaqItem,
   InquiryRecord,
   InquiryStatus,
   LessonProgressRecord,
   PaymentStatus,
   PortfolioProject,
+  PricingPlan,
+  ProjectRequestRecord,
+  ProjectRequestStatus,
   ServiceItem,
   SiteSettingsRecord,
+  TestimonialItem,
   UpdatePost,
   UserProfile,
 } from '../types/content';
@@ -47,6 +56,7 @@ export interface CreateInquiryInput {
   organization: string;
   inquiryType: 'Business Service' | 'Course Enquiry' | 'General';
   interest: string;
+  budget?: string;
   message: string;
   consent: boolean;
 }
@@ -93,6 +103,7 @@ export async function submitInquiryToFirestore(
     organization: input.organization.trim().slice(0, 160),
     inquiryType: input.inquiryType,
     interest: input.interest.trim().slice(0, 160),
+    ...(input.budget ? { budget: input.budget.trim().slice(0, 80) } : {}),
     message: input.message.trim().slice(0, 2500),
     consent: true,
     status: 'new',
@@ -106,6 +117,133 @@ export async function submitInquiryToFirestore(
     return id;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  USER DASHBOARD PROJECT REQUESTS                                           */
+/* -------------------------------------------------------------------------- */
+
+export async function fetchUserProjectRequests(
+  userId: string
+): Promise<ProjectRequestRecord[]> {
+  const path = 'project_requests';
+  try {
+    const q = query(
+      collection(db, path),
+      where('userId', '==', userId),
+      limit(50)
+    );
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => d.data() as ProjectRequestRecord)
+      .sort((a, b) => {
+        const at =
+          a.createdAt && typeof a.createdAt === 'object' && 'toMillis' in a.createdAt
+            ? (a.createdAt as { toMillis: () => number }).toMillis()
+            : 0;
+        const bt =
+          b.createdAt && typeof b.createdAt === 'object' && 'toMillis' in b.createdAt
+            ? (b.createdAt as { toMillis: () => number }).toMillis()
+            : 0;
+        return bt - at;
+      });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function createProjectRequest(input: {
+  userId: string;
+  userName: string;
+  userEmail: string;
+  projectType: string;
+  budget: string;
+  message: string;
+}): Promise<ProjectRequestRecord> {
+  const id = generateDocId('req');
+  const path = `project_requests/${id}`;
+  const cleanUserName = input.userName.trim().slice(0, 120) || 'Client';
+  const cleanEmail = input.userEmail.trim().slice(0, 200);
+  const cleanType = input.projectType.trim().slice(0, 120);
+  const cleanBudget = input.budget.trim().slice(0, 80);
+  const cleanMessage = input.message.trim().slice(0, 2500);
+
+  const payload: Record<string, unknown> = {
+    id,
+    userId: input.userId,
+    userName: cleanUserName,
+    userEmail: cleanEmail,
+    projectType: cleanType,
+    budget: cleanBudget,
+    message: cleanMessage,
+    status: 'pending',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'project_requests', id), payload);
+    return {
+      id,
+      userId: input.userId,
+      userName: cleanUserName,
+      userEmail: cleanEmail,
+      projectType: cleanType,
+      budget: cleanBudget,
+      message: cleanMessage,
+      status: 'pending',
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function markProjectRequestsSynced(
+  requestIds: string[],
+  syncedAtIso: string
+): Promise<void> {
+  const cleanTime = syncedAtIso.slice(0, 64);
+  for (const requestId of requestIds) {
+    const path = `project_requests/${requestId}`;
+    try {
+      await updateDoc(doc(db, 'project_requests', requestId), {
+        sheetSyncedAt: cleanTime,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  }
+}
+
+export async function fetchAllProjectRequestsAdmin(): Promise<ProjectRequestRecord[]> {
+  const path = 'project_requests';
+  try {
+    const q = query(
+      collection(db, path),
+      orderBy('createdAt', 'desc'),
+      limit(150)
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => d.data() as ProjectRequestRecord);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function updateProjectRequestAdminStatus(
+  requestId: string,
+  status: ProjectRequestStatus
+): Promise<void> {
+  const path = `project_requests/${requestId}`;
+  try {
+    await updateDoc(doc(db, 'project_requests', requestId), {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 
@@ -180,6 +318,87 @@ export async function fetchPublishedPortfolio(): Promise<{
   }
 }
 
+export async function fetchPublishedPricingPlans(): Promise<{
+  items: PricingPlan[];
+  fromFirestore: boolean;
+}> {
+  const path = 'pricingPlans';
+  try {
+    const q = query(
+      collection(db, path),
+      where('published', '==', true),
+      limit(20)
+    );
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      return {
+        items: PRICING_PLANS.filter((p) => p.published),
+        fromFirestore: false,
+      };
+    }
+    const items = snap.docs
+      .map((d) => d.data() as PricingPlan)
+      .sort((a, b) => a.orderIndex - b.orderIndex);
+    return { items, fromFirestore: true };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchPublishedTestimonials(): Promise<{
+  items: TestimonialItem[];
+  fromFirestore: boolean;
+}> {
+  const path = 'testimonials';
+  try {
+    const q = query(
+      collection(db, path),
+      where('published', '==', true),
+      limit(30)
+    );
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      return {
+        items: TESTIMONIALS.filter((t) => t.published),
+        fromFirestore: false,
+      };
+    }
+    const items = snap.docs
+      .map((d) => d.data() as TestimonialItem)
+      .sort((a, b) => a.orderIndex - b.orderIndex);
+    return { items, fromFirestore: true };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchPublishedFaqs(): Promise<{
+  items: FaqItem[];
+  fromFirestore: boolean;
+}> {
+  const path = 'faqs';
+  try {
+    const q = query(
+      collection(db, path),
+      where('published', '==', true),
+      limit(30)
+    );
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      return {
+        items: FAQS.filter((f) => f.published),
+        fromFirestore: false,
+      };
+    }
+    const items = snap.docs
+      .map((d) => d.data() as FaqItem)
+      .sort((a, b) => a.orderIndex - b.orderIndex);
+    return { items, fromFirestore: true };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
 export async function fetchPublishedUpdates(): Promise<{
   items: UpdatePost[];
   fromFirestore: boolean;
@@ -203,7 +422,7 @@ export async function fetchPublishedUpdates(): Promise<{
 }
 
 /* -------------------------------------------------------------------------- */
-/*  PHASE 3 STUDENT LMS: ENROLMENTS, MODULES, PROTECTED LESSONS & PROGRESS    */
+/*  STUDENT LMS: ENROLMENTS, MODULES, PROTECTED LESSONS & PROGRESS            */
 /* -------------------------------------------------------------------------- */
 
 export async function fetchPublishedCourseModules(
@@ -397,7 +616,7 @@ export async function setLessonCompletionProgress(input: {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  ADMIN PORTAL: INQUIRIES, ENROLMENTS, CMS & LMS MANAGEMENT                 */
+/*  ADMIN PORTAL: INQUIRIES, ENROLMENTS, AGENCY CMS, LMS & ACCESS CONTROL     */
 /* -------------------------------------------------------------------------- */
 
 export async function fetchAdminInquiries(): Promise<InquiryRecord[]> {
@@ -406,7 +625,7 @@ export async function fetchAdminInquiries(): Promise<InquiryRecord[]> {
     const q = query(
       collection(db, path),
       orderBy('createdAt', 'desc'),
-      limit(100)
+      limit(150)
     );
     const snap = await getDocs(q);
     return snap.docs.map((d) => d.data() as InquiryRecord);
@@ -429,6 +648,15 @@ export async function updateInquiryAdminStatus(
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteInquiryAdmin(inquiryId: string): Promise<void> {
+  const path = `inquiries/${inquiryId}`;
+  try {
+    await deleteDoc(doc(db, 'inquiries', inquiryId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 
@@ -489,7 +717,7 @@ export async function saveServiceAdmin(
     /[^a-zA-Z0-9_-]/g,
     ''
   );
-  const slug = slugify(service.slug || service.title) as ServiceItem['slug'];
+  const slug = slugify(service.slug || service.title);
   const path = `services/${id}`;
   const clean: ServiceItem = {
     id,
@@ -510,7 +738,9 @@ export async function saveServiceAdmin(
       .map((b) => b.trim().slice(0, 500))
       .filter(Boolean)
       .slice(0, 20),
-    accentColor: service.accentColor,
+    iconName: (service.iconName || 'globe').trim().slice(0, 40),
+    startingPrice: (service.startingPrice || 'Starting from Rs 15,000').trim().slice(0, 60),
+    accentColor: service.accentColor || 'teal',
     published: service.published,
   };
 
@@ -726,10 +956,11 @@ export async function savePortfolioAdmin(
   const slug = slugify(project.slug || project.title);
   const path = `portfolioProjects/${id}`;
   const clean: PortfolioProject = {
-    ...project,
     id,
     slug,
     title: project.title.trim().slice(0, 160),
+    category: project.category,
+    badgeType: project.badgeType,
     summary: project.summary.trim().slice(0, 500),
     problem: project.problem.trim().slice(0, 2000),
     solution: project.solution.trim().slice(0, 2000),
@@ -738,7 +969,15 @@ export async function savePortfolioAdmin(
       .filter(Boolean)
       .slice(0, 20),
     outcomeNote: project.outcomeNote.trim().slice(0, 500),
+    clientName: (project.clientName || '').trim().slice(0, 120) || null as unknown as string,
+    imagePreset: (project.imagePreset || 'corporate-web').trim().slice(0, 60),
+    featured: project.featured,
+    published: project.published,
   };
+
+  if (!clean.clientName) {
+    delete clean.clientName;
+  }
 
   try {
     await setDoc(doc(db, 'portfolioProjects', id), {
@@ -759,6 +998,165 @@ export async function deletePortfolioAdmin(projectId: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+/* --- PRICING PLANS --- */
+
+export async function fetchAllPricingPlansAdmin(): Promise<PricingPlan[]> {
+  const path = 'pricingPlans';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(50)));
+    return snap.docs
+      .map((d) => d.data() as PricingPlan)
+      .sort((a, b) => a.orderIndex - b.orderIndex);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function savePricingPlanAdmin(
+  plan: PricingPlan
+): Promise<PricingPlan> {
+  const id = (plan.id || generateDocId('plan')).replace(/[^a-zA-Z0-9_-]/g, '');
+  const path = `pricingPlans/${id}`;
+  const clean: PricingPlan = {
+    id,
+    name: plan.name.trim().slice(0, 120),
+    priceLabel: plan.priceLabel.trim().slice(0, 80),
+    billingNote: (plan.billingNote || '').trim().slice(0, 120),
+    description: plan.description.trim().slice(0, 400),
+    features: plan.features
+      .map((f) => f.trim().slice(0, 500))
+      .filter(Boolean)
+      .slice(0, 20),
+    ctaLabel: plan.ctaLabel.trim().slice(0, 60) || 'Get Started',
+    popular: Boolean(plan.popular),
+    orderIndex: Math.max(0, Math.min(100, Math.round(plan.orderIndex))),
+    published: Boolean(plan.published),
+  };
+
+  try {
+    await setDoc(doc(db, 'pricingPlans', id), {
+      ...clean,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deletePricingPlanAdmin(planId: string): Promise<void> {
+  const path = `pricingPlans/${planId}`;
+  try {
+    await deleteDoc(doc(db, 'pricingPlans', planId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+/* --- TESTIMONIALS --- */
+
+export async function fetchAllTestimonialsAdmin(): Promise<TestimonialItem[]> {
+  const path = 'testimonials';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(50)));
+    return snap.docs
+      .map((d) => d.data() as TestimonialItem)
+      .sort((a, b) => a.orderIndex - b.orderIndex);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveTestimonialAdmin(
+  item: TestimonialItem
+): Promise<TestimonialItem> {
+  const id = (item.id || generateDocId('test')).replace(/[^a-zA-Z0-9_-]/g, '');
+  const path = `testimonials/${id}`;
+  const cleanName = item.clientName.trim().slice(0, 120);
+  const autoInitials = cleanName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+
+  const clean: TestimonialItem = {
+    id,
+    clientName: cleanName,
+    businessName: item.businessName.trim().slice(0, 160),
+    quote: item.quote.trim().slice(0, 800),
+    rating: Math.max(1, Math.min(5, Math.round(item.rating || 5))),
+    initials: (item.initials.trim() || autoInitials || 'QS').slice(0, 6),
+    orderIndex: Math.max(0, Math.min(100, Math.round(item.orderIndex))),
+    published: Boolean(item.published),
+  };
+
+  try {
+    await setDoc(doc(db, 'testimonials', id), {
+      ...clean,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteTestimonialAdmin(testimonialId: string): Promise<void> {
+  const path = `testimonials/${testimonialId}`;
+  try {
+    await deleteDoc(doc(db, 'testimonials', testimonialId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+/* --- FAQS --- */
+
+export async function fetchAllFaqsAdmin(): Promise<FaqItem[]> {
+  const path = 'faqs';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(50)));
+    return snap.docs
+      .map((d) => d.data() as FaqItem)
+      .sort((a, b) => a.orderIndex - b.orderIndex);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveFaqAdmin(item: FaqItem): Promise<FaqItem> {
+  const id = (item.id || generateDocId('faq')).replace(/[^a-zA-Z0-9_-]/g, '');
+  const path = `faqs/${id}`;
+  const clean: FaqItem = {
+    id,
+    question: item.question.trim().slice(0, 240),
+    answer: item.answer.trim().slice(0, 1500),
+    orderIndex: Math.max(0, Math.min(100, Math.round(item.orderIndex))),
+    published: Boolean(item.published),
+  };
+
+  try {
+    await setDoc(doc(db, 'faqs', id), {
+      ...clean,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteFaqAdmin(faqId: string): Promise<void> {
+  const path = `faqs/${faqId}`;
+  try {
+    await deleteDoc(doc(db, 'faqs', faqId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+/* --- UPDATES & USERS & ADMINS --- */
 
 export async function fetchAllUpdatesAdmin(): Promise<UpdatePost[]> {
   const path = 'updates';
@@ -832,6 +1230,56 @@ export async function updateUserStatusAdmin(
   }
 }
 
+export async function fetchAllAdmins(): Promise<AdminRecord[]> {
+  const path = 'admins';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(50)));
+    return snap.docs.map((d) => d.data() as AdminRecord);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function grantAdminAccess(
+  uid: string,
+  email: string,
+  grantedByUid: string
+): Promise<AdminRecord> {
+  const cleanUid = uid.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  const cleanEmail = email.trim().slice(0, 200);
+  const cleanGrantedBy = grantedByUid.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!cleanUid) throw new Error('Valid Firebase User UID is required.');
+  if (!cleanEmail.includes('@')) throw new Error('Valid email address is required.');
+
+  const path = `admins/${cleanUid}`;
+  try {
+    await setDoc(doc(db, 'admins', cleanUid), {
+      uid: cleanUid,
+      email: cleanEmail,
+      grantedBy: cleanGrantedBy,
+      createdAt: serverTimestamp(),
+    });
+    return {
+      uid: cleanUid,
+      email: cleanEmail,
+      grantedBy: cleanGrantedBy,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function revokeAdminAccess(uid: string): Promise<void> {
+  const path = `admins/${uid}`;
+  try {
+    await deleteDoc(doc(db, 'admins', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+/* --- SITE SETTINGS & BATCH SEEDING --- */
+
 export async function fetchPublicSiteSettings(): Promise<SiteSettingsRecord | null> {
   const path = 'siteSettings/public';
   try {
@@ -842,22 +1290,38 @@ export async function fetchPublicSiteSettings(): Promise<SiteSettingsRecord | nu
   }
 }
 
-export async function saveSiteSettingsAdmin(settings: {
-  tagline: string;
-  phoneDisplay: string;
-  whatsappHref: string;
-  location: string;
-}): Promise<void> {
+export async function saveSiteSettingsAdmin(
+  settings: Partial<SiteSettingsRecord> & {
+    tagline: string;
+    phoneDisplay: string;
+    whatsappHref: string;
+    location: string;
+  }
+): Promise<void> {
   const path = 'siteSettings/public';
+  const payload: Record<string, unknown> = {
+    visibility: 'public',
+    tagline: settings.tagline.trim().slice(0, 200),
+    phoneDisplay: settings.phoneDisplay.trim().slice(0, 32),
+    whatsappHref: settings.whatsappHref.trim().slice(0, 200),
+    location: settings.location.trim().slice(0, 160),
+    email: (settings.email ?? BRAND_INFO.email).trim().slice(0, 200),
+    officeTimings: (settings.officeTimings ?? BRAND_INFO.officeTimings).trim().slice(0, 120),
+    heroBadge: (settings.heroBadge ?? BRAND_INFO.heroBadge).trim().slice(0, 120),
+    heroHeadline: (settings.heroHeadline ?? BRAND_INFO.heroHeadline).trim().slice(0, 200),
+    heroSubtext: (settings.heroSubtext ?? BRAND_INFO.heroSubtext).trim().slice(0, 300),
+    statsProjects: (settings.statsProjects ?? BRAND_INFO.statsProjects).trim().slice(0, 32),
+    statsClients: (settings.statsClients ?? BRAND_INFO.statsClients).trim().slice(0, 32),
+    statsYears: (settings.statsYears ?? BRAND_INFO.statsYears).trim().slice(0, 32),
+    statsSupport: (settings.statsSupport ?? BRAND_INFO.statsSupport).trim().slice(0, 32),
+    facebookUrl: sanitizeHttpsUrl(settings.facebookUrl ?? BRAND_INFO.facebookUrl),
+    instagramUrl: sanitizeHttpsUrl(settings.instagramUrl ?? BRAND_INFO.instagramUrl),
+    linkedinUrl: sanitizeHttpsUrl(settings.linkedinUrl ?? BRAND_INFO.linkedinUrl),
+    updatedAt: serverTimestamp(),
+  };
+
   try {
-    await setDoc(doc(db, 'siteSettings', 'public'), {
-      visibility: 'public',
-      tagline: settings.tagline.trim().slice(0, 200),
-      phoneDisplay: settings.phoneDisplay.trim().slice(0, 32),
-      whatsappHref: settings.whatsappHref.trim().slice(0, 200),
-      location: settings.location.trim().slice(0, 160),
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'siteSettings', 'public'), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -875,17 +1339,41 @@ export async function seedInitialContentToFirestore(): Promise<number> {
     count += 1;
   }
 
-  for (const course of COURSES) {
-    batch.set(doc(db, 'courses', course.id), {
-      ...course,
+  for (const project of PORTFOLIO_PROJECTS) {
+    batch.set(doc(db, 'portfolioProjects', project.id), {
+      ...project,
       updatedAt: serverTimestamp(),
     });
     count += 1;
   }
 
-  for (const project of PORTFOLIO_PROJECTS) {
-    batch.set(doc(db, 'portfolioProjects', project.id), {
-      ...project,
+  for (const plan of PRICING_PLANS) {
+    batch.set(doc(db, 'pricingPlans', plan.id), {
+      ...plan,
+      updatedAt: serverTimestamp(),
+    });
+    count += 1;
+  }
+
+  for (const testimonial of TESTIMONIALS) {
+    batch.set(doc(db, 'testimonials', testimonial.id), {
+      ...testimonial,
+      updatedAt: serverTimestamp(),
+    });
+    count += 1;
+  }
+
+  for (const faq of FAQS) {
+    batch.set(doc(db, 'faqs', faq.id), {
+      ...faq,
+      updatedAt: serverTimestamp(),
+    });
+    count += 1;
+  }
+
+  for (const course of COURSES) {
+    batch.set(doc(db, 'courses', course.id), {
+      ...course,
       updatedAt: serverTimestamp(),
     });
     count += 1;
@@ -905,6 +1393,18 @@ export async function seedInitialContentToFirestore(): Promise<number> {
     phoneDisplay: BRAND_INFO.phoneDisplay,
     whatsappHref: BRAND_INFO.whatsappHref,
     location: BRAND_INFO.location,
+    email: BRAND_INFO.email,
+    officeTimings: BRAND_INFO.officeTimings,
+    heroBadge: BRAND_INFO.heroBadge,
+    heroHeadline: BRAND_INFO.heroHeadline,
+    heroSubtext: BRAND_INFO.heroSubtext,
+    statsProjects: BRAND_INFO.statsProjects,
+    statsClients: BRAND_INFO.statsClients,
+    statsYears: BRAND_INFO.statsYears,
+    statsSupport: BRAND_INFO.statsSupport,
+    facebookUrl: BRAND_INFO.facebookUrl,
+    instagramUrl: BRAND_INFO.instagramUrl,
+    linkedinUrl: BRAND_INFO.linkedinUrl,
     seededAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });

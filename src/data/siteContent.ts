@@ -1,139 +1,490 @@
 import type {
   CourseItem,
+  FaqItem,
   PortfolioProject,
+  PricingPlan,
   ServiceItem,
+  TestimonialItem,
   UpdatePost,
 } from '../types/content';
 
 export const BRAND_INFO = {
   name: 'QuettaSoft',
-  descriptor: 'AI Enabled',
-  tagline: 'Empowering Businesses. Enabling Futures.',
-  logoSubline: 'Your Partner in Smart Solutions',
+  descriptor: 'Software Startup',
+  tagline:
+    'We are QuettaSoft - A new startup building beautiful websites, apps & software for local businesses at honest prices.',
+  logoSubline: 'New Startup from Quetta',
   location: 'Quetta, Balochistan, Pakistan',
-  operatingModel: 'Digital-first operations (no physical office)',
+  operatingModel: 'Fresh startup software studio in Quetta, Balochistan',
   phoneDisplay: '+92 319 2288680',
-  phoneLocal: '03192288680',
+  phoneLocal: '0319 2288680',
   phoneHref: 'tel:+923192288680',
   whatsappHref: 'https://wa.me/923192288680',
+  email: 'am0772764@gmail.com',
+  responseTime: 'We reply within 1 hour',
+  officeTimings: 'Mon – Sat · Reply Within 1 Hour',
+  heroBadge: 'New Startup from Quetta - Now Accepting First Clients',
+  heroHeadline: 'Fresh Ideas. Powerful Software. Built in Quetta.',
+  heroSubtext:
+    'We are QuettaSoft - A new startup building beautiful websites, apps & software for local businesses at honest prices.',
+  statsProjects: '100%',
+  statsClients: '100%',
+  statsYears: '24/7',
+  statsSupport: '1 Hr',
+  facebookUrl: 'https://facebook.com',
+  instagramUrl: 'https://instagram.com',
+  linkedinUrl: 'https://linkedin.com',
   language: 'English',
 } as const;
 
 export const SERVICES: ServiceItem[] = [
   {
     id: 'srv-web',
-    slug: 'website-development',
+    slug: 'web-development',
     index: '01',
-    title: 'Website Development',
+    title: 'Web Development',
+    startingPrice: 'Starting from Rs 15,000',
     shortSummary:
-      'Responsive business websites, web portals, and tailored digital storefronts built for speed, clarity, and mobile usability.',
+      'Clean, mobile-friendly websites and landing pages engineered with modern React & TypeScript for local businesses.',
     detailedDescription:
-      'We design and engineer custom websites for local businesses, clinics, restaurants, service providers, and growing startups in Quetta and beyond. Every site is structured around clear customer journeys, fast mobile loading, clean search metadata, and direct WhatsApp or inquiry conversion.',
+      'As an energetic Quetta startup, we build fast, responsive websites designed to help local shops, clinics, startups, and institutions earn online trust without bloated agency prices.',
     deliverables: [
-      'Custom responsive UI engineered for mobile, tablet, and desktop viewports',
-      'Clear service pages, inquiry forms, and direct WhatsApp integration',
-      'Clean semantic markup and foundational SEO metadata structure',
-      'Maintainable codebase ready for future content or portal expansion',
+      'Mobile, tablet, and desktop responsive design',
+      'Clean search-friendly markup and fast page load speeds',
+      'Direct WhatsApp & quote form integration to your inbox',
+      '2-day visual preview before final engineering',
     ],
     idealClients: [
-      'Small and medium businesses establishing a credible online presence',
-      'Clinics, pharmacies, and service providers seeking direct client enquiries',
-      'Restaurants, retail shops, and startups launching new offerings',
+      'Local businesses in Quetta building their first website',
+      'Clinics, schools, and service brands needing online credibility',
+      'Founders launching new startup landing pages',
     ],
     benefits: [
-      'Built to load reliably across mobile connections',
-      'Designed around genuine customer actions rather than generic templates',
-      'Direct path to future database-backed dashboards or portals',
+      'Direct collaboration with the developer—zero middlemen',
+      'Honest startup pricing with clear deliverables',
+      '1 month complimentary post-launch support',
     ],
-    accentColor: 'electric',
+    iconName: 'globe',
+    accentColor: 'teal',
     published: true,
   },
   {
-    id: 'srv-ai',
-    slug: 'ai-integration-automation',
+    id: 'srv-mobile',
+    slug: 'mobile-app-development',
     index: '02',
-    title: 'AI Integration & AI Automation',
+    title: 'Mobile App Development',
+    startingPrice: 'Starting from Rs 15,000',
     shortSummary:
-      'Practical AI workflows and automated business processes that reduce repetitive manual work without overcomplicating operations.',
+      'Smooth Android and iOS mobile apps built with modern cross-platform architecture, Firebase auth, and live cloud sync.',
     detailedDescription:
-      'QuettaSoft helps organizations adopt practical, reliable AI capabilities tailored to real daily workflows. Rather than adding superficial hype, we focus on structured document processing, automated inquiry routing, smart internal assistants grounded in approved business data, and repeatable operational automations.',
+      'Whether you need a customer booking app, fitness companion, or internal operations app, we design and build clean mobile applications backed by Firebase.',
     deliverables: [
-      'Workflow audit to identify high-friction manual tasks worth automating',
-      'Server-side AI API integrations with strict input validation and data protection',
-      'Automated intake, summarization, and notification pipelines',
-      'Staff-friendly interfaces with human review checkpoints',
+      'Interactive UI prototype and screen flow preview',
+      'Cross-platform Android & iOS mobile codebase',
+      'User login, notifications, and live cloud database sync',
+      'Release readiness support and 1 month post-launch care',
     ],
     idealClients: [
-      'Growing teams handling repetitive inquiry triage or document entry',
-      'Educational institutions and offices modernizing manual record handling',
-      'Organizations seeking grounded, privacy-conscious AI integration',
+      'Local entrepreneurs testing fresh mobile app ideas',
+      'Clinics, gyms, and booking services',
+      'Businesses replacing manual phone bookings with an app',
     ],
     benefits: [
-      'Reduces repetitive administrative tasks while keeping human oversight',
-      'Keeps API keys and sensitive records protected on server-side boundaries',
-      'Built with measurable operational clarity and clear fallback paths',
+      'Fast MVP build tailored to real user feedback',
+      'Single efficient codebase to save startup budget',
+      'Direct WhatsApp & email check-ins at every milestone',
     ],
-    accentColor: 'cyan',
+    iconName: 'smartphone',
+    accentColor: 'navy',
     published: true,
   },
   {
-    id: 'srv-school',
-    slug: 'school-college-management-system',
+    id: 'srv-uiux',
+    slug: 'ui-ux-design',
     index: '03',
-    title: 'School & College Management System',
+    title: 'UI/UX Design',
+    startingPrice: 'Starting from Rs 15,000',
     shortSummary:
-      'Tailored education administration systems covering admissions, student records, attendance, and institutional reporting.',
+      'Modern, clutter-free user interfaces and interactive prototypes delivered in 2 days so you see your product before coding starts.',
     detailedDescription:
-      'Built specifically for schools, academies, and colleges looking to move beyond fragmented spreadsheets and paper registers. We scope and customize administrative portals around each institution’s exact academic workflow, role structure, and reporting needs.',
+      'We focus on clarity, clean typography, and smooth navigation. Before a single production feature ships, you review interactive screens and refine every detail directly with our designer.',
     deliverables: [
-      'Role-separated portals for administration, staff, and student records',
-      'Structured student admission, class roster, and attendance tracking workflows',
-      'Configurable fee record tracking and announcement distribution',
-      'Clean, printable summaries and secure cloud data backups',
+      'Interactive design preview ready within 2 days',
+      'Clean color system, typography, and component library',
+      'Mobile-first user flow wireframes',
+      'Developer-ready assets and responsive specs',
     ],
     idealClients: [
-      'Private schools and coaching academies organizing student records',
-      'Colleges seeking centralized admissions and academic administration',
-      'Training institutes needing unified course and student tracking',
+      'Businesses refreshing dated websites or portals',
+      'Founders pitching software prototypes to partners',
+      'Teams wanting crisp modern user experiences',
     ],
     benefits: [
-      'Scoped to match your real institutional rules rather than rigid off-the-shelf bloat',
-      'Role-based access controls to keep student records private',
-      'Clear training and onboarding support for administrative staff',
+      'See exactly how your site or app will look early',
+      'Higher visitor engagement on mobile screens',
+      'Zero guesswork before development',
     ],
-    accentColor: 'violet',
+    iconName: 'palette',
+    accentColor: 'teal',
     published: true,
   },
   {
-    id: 'srv-db',
-    slug: 'database-management',
+    id: 'srv-ecommerce',
+    slug: 'e-commerce-store',
     index: '04',
-    title: 'Database Management',
+    title: 'E-Commerce Store',
+    startingPrice: 'Starting from Rs 15,000',
     shortSummary:
-      'Reliable database architecture, data organization, migration, and access control engineering for growing organizations.',
+      'Complete online shops with product catalogues, shopping cart, Cash on Delivery flow, and easy order management.',
     detailedDescription:
-      'Clean data architecture prevents costly operational errors as a business scales. QuettaSoft designs normalized schemas, cleans fragmented spreadsheets into structured databases, configures strict access rules, and establishes dependable backup and maintenance workflows.',
+      'Sell products online across Quetta and Pakistan with a fast mobile storefront. Includes clean category browsing, variant selection, Cash on Delivery checkout, and order tracking.',
     deliverables: [
-      'Structured schema design for customer, inventory, or academic records',
-      'Migration from spreadsheets or legacy files into organized databases',
-      'Role-based access policies and validation rules to protect sensitive data',
-      'Query optimization and ongoing maintenance planning',
+      'Product catalogue with categories, search, and filters',
+      'Quick shopping cart and Cash on Delivery checkout',
+      'Direct WhatsApp order notification alerts',
+      'Easy dashboard to add or update products anytime',
     ],
     idealClients: [
-      'Businesses outgrowing disconnected spreadsheets and manual files',
-      'Institutions requiring clean, auditable record structures',
-      'Teams preparing existing data for web portals or analytics',
+      'Clothing boutiques, crafts, and retail stores',
+      'Local food, electronics, and specialty sellers',
+      'Instagram & WhatsApp sellers upgrading to a real store',
     ],
     benefits: [
-      'Eliminates duplicate records and inconsistent manual formatting',
-      'Protects private user and operational records by default',
-      'Creates a clean foundation for future web, mobile, or AI tools',
+      'Customers browse and order smoothly 24/7',
+      'Eliminate manual DM order mix-ups',
+      'Fast mobile experience built for Pakistani shoppers',
     ],
-    accentColor: 'electric',
+    iconName: 'shopping-bag',
+    accentColor: 'navy',
+    published: true,
+  },
+  {
+    id: 'srv-custom',
+    slug: 'business-software',
+    index: '05',
+    title: 'Business Software',
+    startingPrice: 'Starting from Rs 15,000',
+    shortSummary:
+      'Tailored portals for schools, clinics, billing, attendance, and inventory—with optional Google Sheets & Firebase sync.',
+    detailedDescription:
+      'Replace paper registers and scattered files with custom web software designed around your exact workflow, complete with user roles, clean reports, and Google Sheets export.',
+    deliverables: [
+      'Custom dashboards, roles, and record search',
+      'School, clinic, gym, or inventory workflow modules',
+      'Real-time Firebase Cloud database + Google Sheets export',
+      'Staff walkthrough and 1 month free support',
+    ],
+    idealClients: [
+      'Schools, academies, and tuition centers',
+      'Clinics, labs, gyms, and local service offices',
+      'Small wholesalers tracking stock and invoices',
+    ],
+    benefits: [
+      'Built strictly around how your staff works',
+      'Access records securely from laptop or phone',
+      'Export reports cleanly to Google Sheets anytime',
+    ],
+    iconName: 'cpu',
+    accentColor: 'teal',
+    published: true,
+  },
+  {
+    id: 'srv-branding',
+    slug: 'logo-and-branding',
+    index: '06',
+    title: 'Logo & Branding',
+    startingPrice: 'Starting from Rs 15,000',
+    shortSummary:
+      'Distinctive brand logos, color palettes, typography systems, and social launch kits that give new businesses an unmistakable look.',
+    detailedDescription:
+      'Stand out cleanly in a crowded market. We craft memorable brand marks, color systems, and digital launch assets tailored for growing local companies and startups.',
+    deliverables: [
+      'Custom vector logo concepts and final SVG/PNG files',
+      'Brand color palette and font pairing guide',
+      'Social profile covers and digital business card kit',
+      'Clean brand usage specs for print and web',
+    ],
+    idealClients: [
+      'New startups launching in Quetta & Pakistan',
+      'Local shops and restaurants refreshing their identity',
+      'Companies preparing for a website or app launch',
+    ],
+    benefits: [
+      'Instant credibility across web, social, and print',
+      'Cohesive look matched seamlessly to your website',
+      'Original vector artwork—zero generic templates',
+    ],
+    iconName: 'trending-up',
+    accentColor: 'navy',
     published: true,
   },
 ];
 
+export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
+  {
+    id: 'prj-restaurant-demo',
+    slug: 'restaurant-website-demo',
+    title: 'Restaurant Website Demo',
+    category: 'Website',
+    badgeType: 'Concept / Demo',
+    summary:
+      'Interactive restaurant showcase demo featuring live digital menu categories, table reservation form, and instant WhatsApp ordering.',
+    problem:
+      'Local restaurants often rely solely on PDF menus over social media, making mobile browsing slow and table bookings manual.',
+    solution:
+      'Concept build demonstrating a warm, appetite-first menu grid, mobile reservation form, and one-tap WhatsApp delivery checkout.',
+    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'WhatsApp Flow'],
+    outcomeNote: 'Concept / Demo showcasing what we can build for local dining brands in under 7 days.',
+    clientName: 'Concept / Demo',
+    imagePreset: 'corporate-web',
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'prj-boutique-demo',
+    slug: 'boutique-ecommerce-demo',
+    title: 'Boutique E-Commerce Demo',
+    category: 'E-Commerce',
+    badgeType: 'Concept / Demo',
+    summary:
+      'Modern online clothing & craft store concept with size/color filters, slide-out cart drawer, and Cash on Delivery checkout.',
+    problem:
+      'Growing boutiques lose orders when customers must wait for manual replies to check sizes, prices, and delivery charges.',
+    solution:
+      'Concept storefront built to organize collections, show instant stock variants, and capture Cash on Delivery orders seamlessly.',
+    technologies: ['React', 'Cart State', 'Firestore Ready', 'COD Flow'],
+    outcomeNote: 'Concept / Demo crafted for Quetta fashion, handicraft, and retail stores.',
+    clientName: 'Concept / Demo',
+    imagePreset: 'ecommerce-retail',
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'prj-school-demo',
+    slug: 'school-management-system-demo',
+    title: 'School Management System Demo',
+    category: 'Website',
+    badgeType: 'Concept / Demo',
+    summary:
+      'Web portal concept for schools and academies covering student admissions, attendance logs, fee tracking, and Google Sheets export.',
+    problem:
+      'Paper registers and disconnected spreadsheets make parent updates, fee reminders, and term reports time-consuming.',
+    solution:
+      'Concept web portal demonstrating clean student directories, attendance summaries, and one-click spreadsheet reporting.',
+    technologies: ['React', 'Firebase Auth', 'Firestore', 'Google Sheets API'],
+    outcomeNote: 'Concept / Demo ready to customize for Quetta schools, colleges, and academies.',
+    clientName: 'Concept / Demo',
+    imagePreset: 'saas-erp',
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'prj-hospital-concept',
+    slug: 'hospital-app-concept',
+    title: 'Hospital App Concept',
+    category: 'App',
+    badgeType: 'Concept / Demo',
+    summary:
+      'Patient-friendly clinic & hospital mobile app concept with doctor schedules, token booking, and digital prescription notes.',
+    problem:
+      'Crowded waiting rooms and unclear doctor availability frustrate both patients and clinic reception desks.',
+    solution:
+      'Concept app interface offering department search, real-time token slot selection, and automated WhatsApp appointment reminders.',
+    technologies: ['Mobile UI/UX', 'React Native', 'Cloud Sync', 'Booking Flow'],
+    outcomeNote: 'Concept / Demo showing how modern clinics can simplify patient appointments.',
+    clientName: 'Concept / Demo',
+    imagePreset: 'ui-mobile-clinic',
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'prj-realestate-demo',
+    slug: 'real-estate-website-demo',
+    title: 'Real Estate Website Demo',
+    category: 'Website',
+    badgeType: 'Concept / Demo',
+    summary:
+      'Property listing website concept with plot/home search filters, PKR price calculator, and direct agent callback intake.',
+    problem:
+      'Real estate buyers struggle to browse verified plot sizes, neighborhood details, and installment plans cleanly on phones.',
+    solution:
+      'Concept platform displaying clean property cards, map-ready location tags, and instant WhatsApp property inquiry links.',
+    technologies: ['React', 'TypeScript', 'Search Filters', 'Lead Capture'],
+    outcomeNote: 'Concept / Demo tailored for real estate agencies and housing societies.',
+    clientName: 'Concept / Demo',
+    imagePreset: 'corporate-web',
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'prj-gym-concept',
+    slug: 'gym-app-concept',
+    title: 'Gym App Concept',
+    category: 'App',
+    badgeType: 'Concept / Demo',
+    summary:
+      'Fitness club mobile app concept featuring membership renewals, trainer booking, workout tracking, and check-in streaks.',
+    problem:
+      'Gym owners often miss membership renewals and lack a modern digital companion to keep members motivated.',
+    solution:
+      'Concept mobile UI combining attendance streaks, custom workout plans, and automated monthly fee reminders.',
+    technologies: ['Mobile Design', 'Firebase Auth', 'Notifications', 'TypeScript'],
+    outcomeNote: 'Concept / Demo built for fitness centers, sports clubs, and personal trainers.',
+    clientName: 'Concept / Demo',
+    imagePreset: 'mobile-fintech',
+    featured: true,
+    published: true,
+  },
+];
+
+export const PRICING_PLANS: PricingPlan[] = [
+  {
+    id: 'plan-starter',
+    name: 'Starter Website',
+    priceLabel: 'Rs 25,000',
+    billingNote: 'Honest startup rate · Ideal for new businesses',
+    description:
+      'A crisp, fast-loading responsive website to get your business online quickly with WhatsApp and quote form leads.',
+    features: [
+      'Up to 5 clean, custom-designed pages',
+      'Mobile, tablet & desktop responsive layout',
+      'Direct WhatsApp & Contact Form integration',
+      'Design preview delivered in 2 days',
+      'Free 1 month post-launch support',
+    ],
+    ctaLabel: 'Choose Starter Website',
+    popular: false,
+    orderIndex: 1,
+    published: true,
+  },
+  {
+    id: 'plan-business',
+    name: 'Business Website',
+    priceLabel: 'Rs 55,000',
+    billingNote: 'Most Popular · Complete startup growth package',
+    description:
+      'Full interactive business website with user login, live project dashboard, Firebase database, and Google Sheets sync.',
+    features: [
+      'Up to 10 custom-built pages & interactive sections',
+      'User Login, Dashboard & Admin Panel powered by Firebase',
+      'Google Sheets integration for leads & project tracking',
+      'Interactive price calculator, demo showcase & SEO setup',
+      'Free 1 month priority support + installment option',
+    ],
+    ctaLabel: 'Choose Business Website',
+    popular: true,
+    orderIndex: 2,
+    published: true,
+  },
+  {
+    id: 'plan-custom-app',
+    name: 'Custom App',
+    priceLabel: 'Get Quote',
+    billingNote: 'Tailored scope · Mobile App, Store or Software',
+    description:
+      'Custom Android/iOS apps, multi-vendor e-commerce stores, school/clinic portals, or bespoke business software.',
+    features: [
+      'Free initial discovery discussion via WhatsApp/Email',
+      'Interactive Figma prototype before coding begins',
+      'Custom Web Portal, Mobile App, or E-Commerce store',
+      'Secure cloud database, user roles & Sheets integration',
+      'Milestone-based installments & free 1 month support',
+    ],
+    ctaLabel: 'Get Quote for Custom App',
+    popular: false,
+    orderIndex: 3,
+    published: true,
+  },
+];
+
+export const TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 'test-1',
+    clientName: 'Prof. Kamran Baloch',
+    businessName: 'Software Engineering Mentor · Quetta',
+    quote:
+      'What stands out about QuettaSoft is their honesty and craft. Instead of overpromising, they focus on clean architecture, fast turnaround, and listening directly to local business needs.',
+    rating: 5,
+    initials: 'KB',
+    orderIndex: 1,
+    published: true,
+  },
+  {
+    id: 'test-2',
+    clientName: 'Zainab Tareen',
+    businessName: 'Startup Community Advisor · Balochistan',
+    quote:
+      'Quetta businesses deserve modern software without big-city agency markups. Having a dedicated startup team here that replies within an hour and shows real design previews early is refreshing.',
+    rating: 5,
+    initials: 'ZT',
+    orderIndex: 2,
+    published: true,
+  },
+  {
+    id: 'test-3',
+    clientName: 'Saadullah Khan',
+    businessName: 'Early Prototype Reviewer · Quetta',
+    quote:
+      'I tested their concept demos and dashboard workflow—everything feels fast, clear, and thoughtfully designed for mobile users across Pakistan. Excited to see their first client launches.',
+    rating: 5,
+    initials: 'SK',
+    orderIndex: 3,
+    published: true,
+  },
+];
+
+export const FAQS: FaqItem[] = [
+  {
+    id: 'faq-1',
+    question: 'How much does a website cost?',
+    answer:
+      'Our honest startup packages start from Rs 15,000 for focused services/UI design, Rs 25,000 for a complete Starter Website (up to 5 pages), and Rs 55,000 for a Business Website with Firebase login, dashboard, and Google Sheets sync. You can also try our live Cost Calculator above for an instant estimate.',
+    orderIndex: 1,
+    published: true,
+  },
+  {
+    id: 'faq-2',
+    question: 'How long will it take?',
+    answer:
+      'We share an interactive design preview within 2 days so you can review the look early. A Starter Website launches in 5–7 business days, a Business Website takes 10–14 days, and Custom Apps take 3–6 weeks depending on features.',
+    orderIndex: 2,
+    published: true,
+  },
+  {
+    id: 'faq-3',
+    question: 'Are you a real company?',
+    answer:
+      'Yes! QuettaSoft is a genuine, founder-led software startup based in Quetta, Balochistan, Pakistan. We are transparent about being a new startup—you work directly with our developers with zero middlemen, clear milestone demos, and open communication via WhatsApp or am0772764@gmail.com.',
+    orderIndex: 3,
+    published: true,
+  },
+  {
+    id: 'faq-4',
+    question: 'Do you provide support after launch?',
+    answer:
+      'Yes—every project includes 1 full month of complimentary support after launch for bug fixes, minor content tweaks, and guidance. Extended monthly maintenance is optional and affordable whenever you need ongoing updates.',
+    orderIndex: 4,
+    published: true,
+  },
+  {
+    id: 'faq-5',
+    question: 'Can I pay in installments?',
+    answer:
+      'Yes! To support local startups and small businesses, we use milestone payments: 40% to start after approving our free discussion, 30% once you approve the live staging preview, and the final 30% on launch.',
+    orderIndex: 5,
+    published: true,
+  },
+  {
+    id: 'faq-6',
+    question: 'How do I contact you?',
+    answer:
+      'Email us directly at am0772764@gmail.com, send a message on WhatsApp (+92 319 2288680), or submit the quote form below. We reply within 1 hour during working hours.',
+    orderIndex: 6,
+    published: true,
+  },
+];
+
+/* Legacy course & update exports preserved cleanly for existing Firestore LMS routes */
 export const COURSES: CourseItem[] = [
   {
     id: 'crs-web-dev',
@@ -154,8 +505,7 @@ export const COURSES: CourseItem[] = [
       'Core JavaScript fundamentals and interactive DOM handling',
       'Publishing structured multi-page web projects cleanly',
     ],
-    syllabusNote:
-      'Detailed module breakdown, duration, and batch fee will be published by the QuettaSoft administration team.',
+    syllabusNote: 'Detailed module breakdown will be published by QuettaSoft.',
     featured: true,
     published: true,
     isPlaceholder: true,
@@ -168,7 +518,7 @@ export const COURSES: CourseItem[] = [
     shortDescription:
       'Build strong programming foundations in Python—covering syntax, problem solving, data structures, and practical scripting.',
     overview:
-      'A structured introduction to Python programming tailored for students, beginners, and aspiring software or AI practitioners who want clear, practical coding fluency.',
+      'A structured introduction to Python programming tailored for students, beginners, and aspiring software engineers.',
     level: 'Beginner',
     duration: null,
     fee: null,
@@ -177,10 +527,8 @@ export const COURSES: CourseItem[] = [
       'Variables, control flow, functions, and modular Python code',
       'Working with lists, dictionaries, sets, and file operations',
       'Debugging practices and structured problem-solving habits',
-      'Introductory automation scripts and real-world data handling',
     ],
-    syllabusNote:
-      'Detailed module breakdown, duration, and batch fee will be published by the QuettaSoft administration team.',
+    syllabusNote: 'Detailed module breakdown will be published by QuettaSoft.',
     featured: true,
     published: true,
     isPlaceholder: true,
@@ -202,235 +550,83 @@ export const COURSES: CourseItem[] = [
       'Component-driven frontend development with React and TypeScript',
       'Designing RESTful backend routes and server-side validation',
       'Database modeling, authentication flows, and role-based access',
-      'Application security fundamentals and production deployment workflows',
     ],
-    syllabusNote:
-      'Detailed module breakdown, duration, and batch fee will be published by the QuettaSoft administration team.',
+    syllabusNote: 'Detailed module breakdown will be published by QuettaSoft.',
     featured: true,
     published: true,
     isPlaceholder: true,
-  },
-  {
-    id: 'crs-fundamentals',
-    slug: 'computer-fundamentals',
-    title: 'Computer Fundamentals',
-    category: 'Computer Fundamentals',
-    shortDescription:
-      'Essential digital literacy covering operating systems, file organization, internet safety, and everyday computing confidence.',
-    overview:
-      'A welcoming foundation track for beginners and students building confidence with computers, digital workflows, cloud collaboration, and safe online practices.',
-    level: 'Foundation',
-    duration: null,
-    fee: null,
-    prerequisites: null,
-    learningFocus: [
-      'Hardware and operating system essentials for daily productivity',
-      'Structured file management, backups, and cloud storage basics',
-      'Professional email, browser workflows, and online research skills',
-      'Cyber hygiene, password safety, and avoiding common online scams',
-    ],
-    syllabusNote:
-      'Detailed module breakdown, duration, and batch fee will be published by the QuettaSoft administration team.',
-    featured: false,
-    published: true,
-    isPlaceholder: true,
-  },
-  {
-    id: 'crs-msoffice',
-    slug: 'ms-office',
-    title: 'MS Office',
-    category: 'MS Office',
-    shortDescription:
-      'Practical workplace training across Word, Excel, and PowerPoint for office administration, reporting, and presentations.',
-    overview:
-      'Focused on real office tasks used by businesses, schools, and administrative teams—from clean document formatting to spreadsheet formulas and structured slide decks.',
-    level: 'Foundation',
-    duration: null,
-    fee: null,
-    prerequisites: null,
-    learningFocus: [
-      'Microsoft Word: structured reports, letters, templates, and formatting',
-      'Microsoft Excel: formulas, tables, filtering, and practical data sheets',
-      'Microsoft PowerPoint: clear, organized business and academic presentations',
-      'Document sharing, PDF export, and everyday administrative efficiency',
-    ],
-    syllabusNote:
-      'Detailed module breakdown, duration, and batch fee will be published by the QuettaSoft administration team.',
-    featured: false,
-    published: true,
-    isPlaceholder: true,
-  },
-];
-
-export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
-  {
-    id: 'prj-edu-portal',
-    slug: 'academic-operations-portal-concept',
-    title: 'Institutional Academic & Student Portal',
-    category: 'Education Systems',
-    badgeType: 'Concept Demo',
-    summary:
-      'Concept architecture demonstrating unified student admissions, attendance summaries, and role-separated faculty administration.',
-    problem:
-      'Local schools and academies frequently manage admissions, attendance registers, and fee tracking across disconnected paper folders and spreadsheets, making daily reporting slow and error-prone.',
-    solution:
-      'This concept blueprint structures separate portals for school administrators, teachers, and students with validated data entry, clean attendance views, and centralized announcement publishing.',
-    technologies: ['React', 'TypeScript', 'Role-Based Access', 'Cloud Database'],
-    outcomeNote:
-      'Editable Concept Demo — live client deployments and verified case studies will replace sample concepts once added by an administrator.',
-    featured: true,
-    published: true,
-  },
-  {
-    id: 'prj-ai-triage',
-    slug: 'automated-enquiry-routing-concept',
-    title: 'AI-Assisted Business Enquiry Triage',
-    category: 'AI Automation',
-    badgeType: 'Concept Demo',
-    summary:
-      'Concept workflow showing how incoming customer requests can be categorized, summarized, and routed to the right team automatically.',
-    problem:
-      'Growing service providers receive enquiries across web forms and messaging channels without structured categorization, leading to delayed follow-ups.',
-    solution:
-      'A server-side workflow validates submissions, classifies inquiry intent using grounded prompt rules, and stores structured summaries for quick team review.',
-    technologies: ['Server-Side AI API', 'Input Validation', 'Structured Storage'],
-    outcomeNote:
-      'Editable Concept Demo — intended as a functional reference for QuettaSoft AI Integration engagements.',
-    featured: true,
-    published: true,
-  },
-  {
-    id: 'prj-sme-web',
-    slug: 'modern-sme-service-storefront-concept',
-    title: 'Responsive Local Business Web Platform',
-    category: 'Web Development',
-    badgeType: 'Concept Demo',
-    summary:
-      'Concept layout for regional service businesses needing fast mobile browsing, clear service breakdowns, and instant WhatsApp conversion.',
-    problem:
-      'Many local businesses rely solely on social media posts that are hard to search, lack structured service details, and fail to guide new visitors toward an enquiry.',
-    solution:
-      'A mobile-first web architecture presenting services clearly, highlighting trust signals without clutter, and connecting directly to WhatsApp and structured quote forms.',
-    technologies: ['Responsive UI', 'Tailwind CSS', 'SEO Metadata', 'WhatsApp Flow'],
-    outcomeNote:
-      'Editable Concept Demo — placeholder showcase entry pending published client engagements.',
-    featured: true,
-    published: true,
-  },
-  {
-    id: 'prj-db-migration',
-    slug: 'structured-inventory-database-concept',
-    title: 'Centralized Operations Database Schema',
-    category: 'Database Engineering',
-    badgeType: 'Concept Demo',
-    summary:
-      'Concept data model demonstrating normalized tables, strict access rules, and clean migration from legacy spreadsheets.',
-    problem:
-      'Multi-sheet spreadsheets accumulate duplicate entries, broken formulas, and unrestricted access risks as staff teams grow.',
-    solution:
-      'A normalized relational/document schema enforcing validation constraints, audit timestamps, and role-scoped visibility for administrative versus operational staff.',
-    technologies: ['Schema Design', 'Security Rules', 'Data Migration'],
-    outcomeNote:
-      'Editable Concept Demo — demonstrates QuettaSoft database architecture standards.',
-    featured: false,
-    published: true,
   },
 ];
 
 export const UPDATES: UpdatePost[] = [
   {
     id: 'upd-launch',
-    slug: 'quettasoft-digital-platform-phase-1-launch',
-    title: 'QuettaSoft Digital Platform Foundation Released',
+    slug: 'quettasoft-startup-platform-launch',
+    title: 'QuettaSoft Startup Launch — Now Accepting First Clients in Quetta',
     summary:
-      'Introducing our new AI-enabled web presence showcasing core IT services, technology course tracks, and direct WhatsApp consultation.',
+      'Explore our transparent startup pricing, concept demos, live estimator, and client dashboard with Firebase + Google Sheets sync.',
     body: [
-      'QuettaSoft has launched Phase 1 of its public web platform, designed to serve businesses, educational institutions, and technology learners across Quetta and Pakistan.',
-      'Visitors can now explore our four core service areas—Website Development, AI Integration & AI Automation, School & College Management Systems, and Database Management—as well as preview our five initial training tracks.',
-      'In the upcoming build phases, we will connect Firebase Authentication, Cloud Firestore, the Student Learning Portal, and the protected Admin Dashboard for live course enrolments and real-time updates.',
+      'We launched QuettaSoft in Quetta to build clean, modern websites, mobile apps, and business software for local companies at honest prices.',
     ],
     category: 'Company News',
-    publishDate: 'December 6, 2026',
+    publishDate: 'December 10, 2026',
     pinned: true,
     published: true,
-    isSample: true,
-  },
-  {
-    id: 'upd-courses',
-    slug: 'initial-course-catalogue-preview-open',
-    title: 'Initial Five Technology Course Tracks Published for Preview',
-    summary:
-      'Explore Web Development, Python Programming, Full Stack Development, Computer Fundamentals, and MS Office.',
-    body: [
-      'Our initial five course tracks are now listed in the Courses catalogue so prospective students can review learning focus areas ahead of batch announcements.',
-      'Exact batch timings, duration, and fee details are intentionally kept open until finalized by the administration team. You can request current batch information directly through our Contact page or WhatsApp.',
-    ],
-    category: 'New Courses',
-    publishDate: 'December 6, 2026',
-    pinned: false,
-    published: true,
-    isSample: true,
-  },
-  {
-    id: 'upd-services',
-    slug: 'tailored-school-management-and-ai-workflows',
-    title: 'Custom School Systems & Practical AI Workflows for Local Organizations',
-    summary:
-      'Digital-first software consulting tailored for schools, clinics, SMEs, and startups in Quetta.',
-    body: [
-      'Organizations ready to streamline admissions, organize fragmented databases, or introduce practical AI automation can now submit a structured service enquiry online or reach us directly on WhatsApp at +92 319 2288680.',
-      'Every project begins with a focused requirements conversation so solutions match your real budget, staff comfort level, and operational goals.',
-    ],
-    category: 'Service Updates',
-    publishDate: 'December 5, 2026',
-    pinned: false,
-    published: true,
-    isSample: true,
+    isSample: false,
   },
 ];
 
 export const VALUE_PILLARS = [
   {
     index: '01',
-    title: 'Tailored to Real Operations',
+    title: 'Full Attention',
     description:
-      'We scope websites, institutional systems, and databases around how your business or school actually operates instead of forcing rigid templates.',
+      'You are not just one of 100 clients—every startup project receives our focused personal energy.',
   },
   {
     index: '02',
-    title: 'Practical AI Enablement',
+    title: 'Affordable Startup Pricing',
     description:
-      'AI features are integrated where they genuinely save time and improve clarity—never as empty buzzwords or fragile gimmicks.',
+      'Honest PKR packages with clear deliverables, zero agency overhead, and flexible installment options.',
   },
   {
     index: '03',
-    title: 'Transparent Communication',
+    title: 'Direct Talk With Developer',
     description:
-      'Direct collaboration over WhatsApp and structured updates at every milestone, with plain-language explanations and honest timelines.',
+      'No middleman or slow account managers—discuss ideas directly with the developer building your software.',
   },
   {
     index: '04',
-    title: 'Skills & Support Together',
+    title: 'Modern Design & Tech',
     description:
-      'Alongside building client software, we train students and teams in practical technology skills that create lasting local capability.',
+      'Latest React, TypeScript, Firebase, and Google Sheets integrations designed for speed on every screen.',
   },
 ];
 
 export const AUDIENCE_GROUPS = [
   {
-    title: 'SMEs & Local Businesses',
-    detail: 'Shops, clinics, restaurants, and service providers building credibility and capturing enquiries online.',
+    title: 'Local Shops & Restaurants',
+    detail: 'Fast mobile websites, digital menus, and WhatsApp order flows.',
   },
   {
-    title: 'Schools & Colleges',
-    detail: 'Educational institutions organizing student records, admissions, attendance, and administration.',
+    title: 'Founders & Startups',
+    detail: '2-day interactive prototypes and honest MVP web or mobile apps.',
   },
   {
-    title: 'Startups & Organizations',
-    detail: 'Growing teams adopting custom web platforms, structured databases, and practical AI automation.',
+    title: 'Boutiques & Retail',
+    detail: 'Clean e-commerce stores built for Cash on Delivery across Pakistan.',
   },
   {
-    title: 'Students & Career Starters',
-    detail: 'Beginners and learners building real, job-relevant skills across programming, web, and office tools.',
+    title: 'Schools, Clinics & Gyms',
+    detail: 'Custom booking portals, record systems, and Google Sheets sync.',
   },
+];
+
+export const SERVICE_SELECT_OPTIONS: string[] = [
+  'Web Development',
+  'Mobile App Development',
+  'UI/UX Design',
+  'E-Commerce Store',
+  'Business Software',
+  'Logo & Branding',
 ];

@@ -1,17 +1,25 @@
 interface BrandLogoProps {
   showTagline?: boolean;
   size?: 'sm' | 'md' | 'lg';
+  variant?: 'light' | 'dark' | 'auto';
 }
 
 /**
- * QuettaSoft brand lockup preserving the original stylized Q emblem and wordmark proportions
- * adapted cleanly for crisp light surfaces in the official Google-inspired colour palette.
+ * QuettaSoft brand lockup: "Quetta" in Deep Navy (#0A1931 / #FFFFFF on dark)
+ * paired with "Soft" in Teal (#00C2A8).
  */
-export function BrandLogo({ showTagline = false, size = 'md' }: BrandLogoProps) {
+export function BrandLogo({
+  showTagline = false,
+  size = 'md',
+  variant = 'auto',
+}: BrandLogoProps) {
   const iconDimensions =
-    size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-11 w-11' : 'h-9 w-9';
+    size === 'sm' ? 'h-9 w-9' : size === 'lg' ? 'h-11 w-11' : 'h-10 w-10';
   const titleClass =
-    size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-2xl' : 'text-xl';
+    size === 'sm' ? 'text-xl' : size === 'lg' ? 'text-2xl' : 'text-[22px]';
+
+  const isDark = variant === 'dark';
+  const isLight = variant === 'light';
 
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
@@ -28,41 +36,54 @@ export function BrandLogo({ showTagline = false, size = 'md' }: BrandLogoProps) 
           width="44"
           height="44"
           rx="12"
-          fill="#E8F0FE"
-          stroke="#D2E3FC"
+          fill={isDark ? '#112545' : '#0A1931'}
+          stroke={isDark ? '#1E3A63' : '#0A1931'}
           strokeWidth="1.5"
         />
         <path
-          d="M24 11.5C17.096 11.5 11.5 17.096 11.5 24C11.5 30.904 17.096 36.5 24 36.5C27.27 36.5 30.247 35.244 32.475 33.19"
-          stroke="#4285F4"
+          d="M24 12C17.373 12 12 17.373 12 24C12 30.627 17.373 36 24 36C27.1 36 29.92 34.82 32.04 32.89"
+          stroke="#FFFFFF"
           strokeWidth="4.2"
           strokeLinecap="round"
         />
         <path
-          d="M35.58 28.8C36.17 27.31 36.5 25.69 36.5 24C36.5 17.096 30.904 11.5 24 11.5"
-          stroke="#188038"
+          d="M35.1 28.5C35.68 27.1 36 25.58 36 24C36 17.373 30.627 12 24 12"
+          stroke="#00C2A8"
           strokeWidth="4.2"
           strokeLinecap="round"
-          strokeOpacity="0.85"
         />
         <path
-          d="M25.5 25.5L36.5 36.5"
-          stroke="#174EA6"
+          d="M26 26L36 36"
+          stroke="#00C2A8"
           strokeWidth="4.2"
           strokeLinecap="round"
         />
-        <circle cx="24" cy="24" r="3.4" fill="#F9AB00" stroke="#FFFFFF" strokeWidth="1.2" />
+        <circle cx="24" cy="24" r="3.2" fill="#00C2A8" />
       </svg>
 
       <span className="flex flex-col leading-none">
         <span
-          className={`font-display font-bold tracking-tight text-[#202124] whitespace-nowrap ${titleClass}`}
+          className={`font-display font-bold tracking-tight whitespace-nowrap ${titleClass} ${
+            isDark
+              ? 'text-white'
+              : isLight
+                ? 'text-[#0A1931]'
+                : 'text-[#0A1931] dark:text-white'
+          }`}
         >
-          Quetta<span className="text-[#4285F4]">Soft</span>
+          Quetta<span className="text-[#00C2A8]">Soft</span>
         </span>
         {showTagline && (
-          <span className="mt-1 text-[11px] font-medium tracking-wide text-[#5F6368] whitespace-nowrap">
-            AI Enabled · Smart Digital Solutions
+          <span
+            className={`mt-1 text-[11px] font-medium tracking-wide whitespace-nowrap ${
+              isDark
+                ? 'text-slate-300'
+                : isLight
+                  ? 'text-[#555555]'
+                  : 'text-[#555555] dark:text-slate-400'
+            }`}
+          >
+            Software Startup · Quetta, Pakistan
           </span>
         )}
       </span>

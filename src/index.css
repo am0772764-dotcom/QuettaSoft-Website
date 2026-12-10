@@ -1,41 +1,48 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Poppins", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-g-blue: #4285F4;
-  --color-g-dark-blue: #174EA6;
-  --color-g-light-blue: #E8F0FE;
-  --color-g-green: #188038;
-  --color-g-light-green: #E6F4EA;
-  --color-g-red: #D93025;
-  --color-g-light-red: #FCE8E6;
-  --color-g-yellow: #F9AB00;
-  --color-g-light-yellow: #FEF7E0;
-  --color-surface-main: #FFFFFF;
-  --color-surface-secondary: #F8FAFD;
-  --color-ink-main: #202124;
-  --color-ink-secondary: #5F6368;
-  --color-border-hairline: #DADCE0;
+  --color-qs-navy: #0A1931;
+  --color-qs-teal: #00C2A8;
+  --color-qs-white: #FFFFFF;
+  --color-qs-grey: #F4F6F8;
+  --color-qs-body: #555555;
 }
 
 @layer base {
   html {
     background-color: #FFFFFF;
-    color: #202124;
+    color: #555555;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
+  html.dark {
+    background-color: #06101F;
+    color: #CBD5E1;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+    color: #0A1931;
     text-wrap: balance;
   }
 
+  html.dark h1,
+  html.dark h2,
+  html.dark h3,
+  html.dark h4,
+  html.dark h5,
+  html.dark h6 {
+    color: #F8FAFC;
+  }
+
   :focus-visible {
-    outline: 2px solid #4285F4;
+    outline: 2px solid #00C2A8;
     outline-offset: 2px;
   }
 }
@@ -44,62 +51,167 @@
   font-variant-numeric: tabular-nums;
 }
 
-.g-card {
+.qs-card {
   background-color: #FFFFFF;
-  border: 1px solid #DADCE0;
-  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.08), 0 4px 14px rgba(60, 64, 67, 0.04);
+  border: 1px solid #E5E9F0;
+  box-shadow: 0 4px 20px rgba(10, 25, 49, 0.04);
 }
 
-.g-card-hover {
-  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms ease, box-shadow 200ms ease;
+html.dark .qs-card {
+  background-color: #0D1E38;
+  border-color: #1E3354;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
 }
 
-.g-card-hover:hover {
-  transform: translateY(-2px);
-  border-color: #AECBFA;
-  box-shadow: 0 10px 26px -6px rgba(66, 133, 244, 0.16), 0 2px 6px rgba(60, 64, 67, 0.08);
+.qs-card-hover {
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), border-color 220ms ease, box-shadow 220ms ease;
 }
 
-.g-btn-primary {
-  background-color: #4285F4;
+.qs-card-hover:hover {
+  transform: translateY(-4px);
+  border-color: #00C2A8;
+  box-shadow: 0 16px 34px -10px rgba(10, 25, 49, 0.14);
+}
+
+html.dark .qs-card-hover:hover {
+  border-color: #00C2A8;
+  box-shadow: 0 18px 36px -10px rgba(0, 194, 168, 0.2);
+}
+
+.qs-btn-teal {
+  background-color: #00C2A8;
   color: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.2), 0 2px 6px rgba(66, 133, 244, 0.25);
-  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  box-shadow: 0 6px 18px rgba(0, 194, 168, 0.28);
+  transition: background-color 180ms ease, transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease;
 }
 
-.g-btn-primary:hover {
-  background-color: #174EA6;
-  box-shadow: 0 3px 10px rgba(23, 78, 166, 0.28);
+.qs-btn-teal:hover {
+  background-color: #0A1931;
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(10, 25, 49, 0.24);
 }
 
-.g-btn-secondary {
+html.dark .qs-btn-teal:hover {
+  background-color: #00A892;
+  color: #FFFFFF;
+}
+
+.qs-btn-navy {
+  background-color: #0A1931;
+  color: #FFFFFF;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.qs-btn-navy:hover {
+  background-color: #00C2A8;
+  color: #FFFFFF;
+}
+
+.qs-btn-outline {
+  background-color: transparent;
+  color: #0A1931;
+  border: 1.5px solid #D3DBE6;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.qs-btn-outline:hover {
+  border-color: #00C2A8;
+  background-color: rgba(0, 194, 168, 0.06);
+  color: #0A1931;
+}
+
+html.dark .qs-btn-outline {
+  color: #F1F5F9;
+  border-color: #2A4369;
+}
+
+html.dark .qs-btn-outline:hover {
+  border-color: #00C2A8;
+  background-color: rgba(0, 194, 168, 0.14);
+  color: #FFFFFF;
+}
+
+/* Official Google Sign-In Material Button Styling */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
   background-color: #FFFFFF;
-  color: #174EA6;
-  border: 1px solid #DADCE0;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  border: 1px solid #D3DBE6;
+  border-radius: 12px;
+  color: #0A1931;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 0 18px;
+  position: relative;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  width: 100%;
 }
 
-.g-btn-secondary:hover {
-  background-color: #F8FAFD;
-  border-color: #AECBFA;
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #F4F6F8;
+  border-color: #00C2A8;
+  box-shadow: 0 4px 12px rgba(10, 25, 49, 0.08);
 }
 
-@keyframes qsFloatSlow {
-  0%, 100% {
-    transform: translateY(0px);
+html.dark .gsi-material-button {
+  background-color: #132544;
+  border-color: #2A4369;
+  color: #F8FAFC;
+}
+
+html.dark .gsi-material-button:hover:not(:disabled) {
+  background-color: #193159;
+  border-color: #00C2A8;
+}
+
+.gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.gsi-material-button-icon {
+  height: 20px;
+  width: 20px;
+  min-width: 20px;
+}
+
+@keyframes qsMarquee {
+  0% {
+    transform: translateX(0%);
   }
-  50% {
-    transform: translateY(-6px);
+  100% {
+    transform: translateX(-50%);
   }
 }
 
-.animate-float-slow {
-  animation: qsFloatSlow 6s ease-in-out infinite;
+.animate-qs-marquee {
+  display: flex;
+  width: max-content;
+  animation: qsMarquee 26s linear infinite;
+}
+
+.animate-qs-marquee:hover {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .animate-qs-marquee {
+    animation: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

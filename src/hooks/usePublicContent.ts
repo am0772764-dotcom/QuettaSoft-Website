@@ -2,21 +2,30 @@ import { useEffect, useState } from 'react';
 import {
   fetchPublicSiteSettings,
   fetchPublishedCourses,
+  fetchPublishedFaqs,
   fetchPublishedPortfolio,
+  fetchPublishedPricingPlans,
   fetchPublishedServices,
+  fetchPublishedTestimonials,
   fetchPublishedUpdates,
 } from '../lib/firestoreContent';
 import {
   BRAND_INFO,
   COURSES,
+  FAQS,
   PORTFOLIO_PROJECTS,
+  PRICING_PLANS,
   SERVICES,
+  TESTIMONIALS,
   UPDATES,
 } from '../data/siteContent';
 import type {
   CourseItem,
+  FaqItem,
   PortfolioProject,
+  PricingPlan,
   ServiceItem,
+  TestimonialItem,
   UpdatePost,
 } from '../types/content';
 
@@ -114,6 +123,88 @@ export function usePublicPortfolio() {
   return { projects, loading, error, fromFirestore };
 }
 
+export function usePublicPricingPlans() {
+  const [plans, setPlans] = useState<PricingPlan[]>(PRICING_PLANS);
+  const [loading, setLoading] = useState(true);
+  const [fromFirestore, setFromFirestore] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublishedPricingPlans()
+      .then((res) => {
+        if (!active) return;
+        setPlans(res.items);
+        setFromFirestore(res.fromFirestore);
+      })
+      .catch(() => {
+        // Fallback smoothly to PRICING_PLANS
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return { plans, loading, fromFirestore };
+}
+
+export function usePublicTestimonials() {
+  const [testimonials, setTestimonials] =
+    useState<TestimonialItem[]>(TESTIMONIALS);
+  const [loading, setLoading] = useState(true);
+  const [fromFirestore, setFromFirestore] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublishedTestimonials()
+      .then((res) => {
+        if (!active) return;
+        setTestimonials(res.items);
+        setFromFirestore(res.fromFirestore);
+      })
+      .catch(() => {
+        // Fallback smoothly to TESTIMONIALS
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return { testimonials, loading, fromFirestore };
+}
+
+export function usePublicFaqs() {
+  const [faqs, setFaqs] = useState<FaqItem[]>(FAQS);
+  const [loading, setLoading] = useState(true);
+  const [fromFirestore, setFromFirestore] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublishedFaqs()
+      .then((res) => {
+        if (!active) return;
+        setFaqs(res.items);
+        setFromFirestore(res.fromFirestore);
+      })
+      .catch(() => {
+        // Fallback smoothly to FAQS
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return { faqs, loading, fromFirestore };
+}
+
 export function usePublicUpdates() {
   const [updates, setUpdates] = useState<UpdatePost[]>(UPDATES);
   const [loading, setLoading] = useState(true);
@@ -153,6 +244,18 @@ export function usePublicSiteSettings() {
     phoneHref: BRAND_INFO.phoneHref as string,
     whatsappHref: BRAND_INFO.whatsappHref as string,
     location: BRAND_INFO.location as string,
+    email: BRAND_INFO.email as string,
+    officeTimings: BRAND_INFO.officeTimings as string,
+    heroBadge: BRAND_INFO.heroBadge as string,
+    heroHeadline: BRAND_INFO.heroHeadline as string,
+    heroSubtext: BRAND_INFO.heroSubtext as string,
+    statsProjects: BRAND_INFO.statsProjects as string,
+    statsClients: BRAND_INFO.statsClients as string,
+    statsYears: BRAND_INFO.statsYears as string,
+    statsSupport: BRAND_INFO.statsSupport as string,
+    facebookUrl: BRAND_INFO.facebookUrl as string,
+    instagramUrl: BRAND_INFO.instagramUrl as string,
+    linkedinUrl: BRAND_INFO.linkedinUrl as string,
   });
 
   useEffect(() => {
@@ -171,6 +274,18 @@ export function usePublicSiteSettings() {
           phoneHref: cleanDigits ? `tel:${cleanDigits}` : BRAND_INFO.phoneHref,
           whatsappHref: doc.whatsappHref || BRAND_INFO.whatsappHref,
           location: doc.location || BRAND_INFO.location,
+          email: doc.email || BRAND_INFO.email,
+          officeTimings: doc.officeTimings || BRAND_INFO.officeTimings,
+          heroBadge: doc.heroBadge || BRAND_INFO.heroBadge,
+          heroHeadline: doc.heroHeadline || BRAND_INFO.heroHeadline,
+          heroSubtext: doc.heroSubtext || BRAND_INFO.heroSubtext,
+          statsProjects: doc.statsProjects || BRAND_INFO.statsProjects,
+          statsClients: doc.statsClients || BRAND_INFO.statsClients,
+          statsYears: doc.statsYears || BRAND_INFO.statsYears,
+          statsSupport: doc.statsSupport || BRAND_INFO.statsSupport,
+          facebookUrl: doc.facebookUrl ?? BRAND_INFO.facebookUrl,
+          instagramUrl: doc.instagramUrl ?? BRAND_INFO.instagramUrl,
+          linkedinUrl: doc.linkedinUrl ?? BRAND_INFO.linkedinUrl,
         });
       })
       .catch(() => {

@@ -1,8 +1,4 @@
-export type ServiceSlug =
-  | 'website-development'
-  | 'ai-integration-automation'
-  | 'school-college-management-system'
-  | 'database-management';
+export type ServiceSlug = string;
 
 export interface ServiceItem {
   id: string;
@@ -14,7 +10,9 @@ export interface ServiceItem {
   deliverables: string[];
   idealClients: string[];
   benefits: string[];
-  accentColor: 'electric' | 'cyan' | 'violet';
+  iconName?: string;
+  startingPrice?: string;
+  accentColor: 'electric' | 'cyan' | 'violet' | 'teal' | 'navy';
   published: boolean;
 }
 
@@ -106,6 +104,9 @@ export interface LessonProgressRecord {
 }
 
 export type PortfolioCategory =
+  | 'Website'
+  | 'App'
+  | 'E-Commerce'
   | 'Web Development'
   | 'AI Automation'
   | 'Education Systems'
@@ -116,13 +117,47 @@ export interface PortfolioProject {
   slug: string;
   title: string;
   category: PortfolioCategory;
-  badgeType: 'Concept Demo' | 'Verified Deployment';
+  badgeType: 'Concept / Demo' | 'Concept Demo' | 'Verified Deployment';
   summary: string;
   problem: string;
   solution: string;
   technologies: string[];
   outcomeNote: string;
+  clientName?: string;
+  imagePreset?: string;
   featured: boolean;
+  published: boolean;
+}
+
+export interface PricingPlan {
+  id: string;
+  name: string;
+  priceLabel: string;
+  billingNote?: string;
+  description: string;
+  features: string[];
+  ctaLabel: string;
+  popular: boolean;
+  orderIndex: number;
+  published: boolean;
+}
+
+export interface TestimonialItem {
+  id: string;
+  clientName: string;
+  businessName: string;
+  quote: string;
+  rating: number;
+  initials: string;
+  orderIndex: number;
+  published: boolean;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  orderIndex: number;
   published: boolean;
 }
 
@@ -161,6 +196,13 @@ export interface UserProfile {
   updatedAt?: unknown;
 }
 
+export interface AdminRecord {
+  uid: string;
+  email: string;
+  grantedBy: string;
+  createdAt?: unknown;
+}
+
 export type InquiryStatus = 'new' | 'in_progress' | 'responded' | 'closed';
 
 export interface InquiryRecord {
@@ -171,11 +213,32 @@ export interface InquiryRecord {
   organization?: string;
   inquiryType: 'Business Service' | 'Course Enquiry' | 'General';
   interest?: string;
+  budget?: string;
   message: string;
   consent: boolean;
   status: InquiryStatus;
   adminNotes?: string;
   submittedByUid?: string | null;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type ProjectRequestStatus =
+  | 'pending'
+  | 'in_review'
+  | 'approved'
+  | 'completed';
+
+export interface ProjectRequestRecord {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  projectType: string;
+  budget: string;
+  message: string;
+  status: ProjectRequestStatus;
+  sheetSyncedAt?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -186,6 +249,18 @@ export interface SiteSettingsRecord {
   phoneDisplay: string;
   whatsappHref: string;
   location: string;
+  email?: string;
+  officeTimings?: string;
+  heroBadge?: string;
+  heroHeadline?: string;
+  heroSubtext?: string;
+  statsProjects?: string;
+  statsClients?: string;
+  statsYears?: string;
+  statsSupport?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  linkedinUrl?: string;
   seededAt?: unknown;
   updatedAt?: unknown;
 }

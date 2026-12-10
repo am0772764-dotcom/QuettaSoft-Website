@@ -52,12 +52,50 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-export function getReadableErrorMessage(error: unknown, fallback = 'An unexpected error occurred. Please try again.'): string {
+export function getReadableErrorMessage(
+  error: unknown,
+  fallback = 'An unexpected error occurred. Please try again.'
+): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
   const raw = error instanceof Error ? error.message : String(error);
-  if (raw.includes('Quota exceeded')) {
-    return 'Daily database quota exceeded. Please try again after midnight Pacific or contact the administrator.';
+
+  if (code === 'auth/email-already-in-use' || raw.includes('auth/email-already-in-use')) {
+    return 'This email is already registered';
   }
-  if (raw.includes('Missing or insufficient permissions') || raw.includes('permission-denied')) {
+  if (code === 'auth/weak-password' || raw.includes('auth/weak-password')) {
+    return 'Password must be at least 6 characters';
+  }
+  if (code === 'auth/user-not-found' || raw.includes('auth/user-not-found')) {
+    return 'No account found. Please Sign Up.';
+  }
+  if (code === 'auth/wrong-password' || raw.includes('auth/wrong-password')) {
+    return 'Incorrect password. Try again.';
+  }
+  if (code === 'auth/invalid-credential' || raw.includes('auth/invalid-credential')) {
+    return 'Incorrect password. Try again.';
+  }
+  if (code === 'auth/invalid-email' || raw.includes('auth/invalid-email')) {
+    return 'Please enter a valid email address.';
+  }
+  if (code === 'auth/too-many-requests' || raw.includes('auth/too-many-requests')) {
+    return 'Too many attempts. Please wait a few minutes or reset your password.';
+  }
+  if (
+    code === 'auth/operation-not-allowed' ||
+    raw.includes('auth/operation-not-allowed')
+  ) {
+    return 'Email & Password sign-in is not yet enabled in Firebase Console. Please enable it under Authentication -> Sign-in method, or use Sign in with Google below.';
+  }
+  if (raw.includes('Quota exceeded')) {
+    return 'Daily database quota exceeded. Please try again after midnight Pacific or contact am0772764@gmail.com.';
+  }
+  if (
+    raw.includes('Missing or insufficient permissions') ||
+    raw.includes('permission-denied')
+  ) {
     return 'You do not have permission to perform this action.';
   }
   if (raw.includes('popup-closed-by-user')) {
