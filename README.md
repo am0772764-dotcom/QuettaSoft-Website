@@ -1,68 +1,102 @@
-# QuettaSoft — Public Website & Learning Platform
+# PROJECT README
 
-**Descriptor:** AI Enabled  
-**Tagline:** Empowering Businesses. Enabling Futures.  
-**Location:** Quetta, Balochistan, Pakistan (digital-first)  
-**WhatsApp / Phone:** +92 319 2288680 (`https://wa.me/923192288680`)  
+**Project Title:** QuettaSoft – IT Services Website
 
-## Overview
+**Project Type:** University Semester Project
 
-QuettaSoft is a full-stack public website, Student Learning Management System (LMS), and protected Admin Dashboard built with React, TypeScript, Tailwind CSS, Firebase Authentication, and Cloud Firestore.
+**Project Location:** Quetta, Balochistan, Pakistan
 
-### Key Implemented Features
-- **Public Royal 3D Website:**
-  - Interactive 3D orbital core & node network hero showcase (`HeroCanvas3D`), service catalogue (`/services`, `/services/:slug`), courses catalogue (`/courses`, `/courses/:slug`), editable concept portfolio (`/portfolio`, `/portfolio/:slug`), announcements (`/updates`, `/updates/:slug`), privacy & terms (`/privacy`, `/terms`), and Firestore-backed enquiry & quote form (`/contact`).
-  - Dynamic `usePublicSiteSettings()` propagating live phone, WhatsApp link, location, and tagline updates from `/siteSettings/public` across Navbar, Footer, Home Contact CTA, and Contact page.
-- **Authentication & Role-Based Security:**
-  - Verified Google Sign-In (`signInWithPopup`) on `/login` and `/register`.
-  - Automatic role-locked `users/{uid}` creation (`role: 'student'` enforced by `firestore.rules` for all non-admins).
-  - Admin access verified strictly via `/admins/{uid}` or the bootstrapped admin email (`am0772764@gmail.com`) in `firestore.rules`.
-- **Student Portal (`/student`):**
-  - Live enrolments list (`pending`, `approved`, `rejected`, `completed`) and course enrolment requests from `/courses/:slug`.
-  - Protected interactive course lesson player delivering modules & lessons gated by `approved`/`completed` enrolment, external `https://` resource/video links, and persistent `lessonProgress` completion tracking.
-  - Student Announcements feed synced with published notices and profile management (`displayName`, `phone`, `organization`).
-- **Protected Admin Portal (`/admin`):**
-  - **Overview:** Live Firestore summary counts (students, pending enrolments, new enquiries, published courses, portfolio items, updates) and recent enrolment/enquiry activity.
-  - **Enquiries:** Status management (`new`, `contacted`, `resolved`, `archived`) and private admin notes.
-  - **Enrolments:** Approve, reject, mark completed, or set pending with payment/reference notes.
-  - **Courses & LMS:** Full CRUD for courses, curriculum modules, and lessons (restricted to valid `https://` media links).
-  - **Services, Portfolio & Updates:** Full CRUD for services, portfolio concept/project items, and announcements, plus one-click initial default sync.
-  - **Users & Settings:** Student directory inspection and live public site settings management (`/siteSettings/public`).
-- **SEO & Sharing:**
-  - Per-route `<title>`, `<meta name="description">`, `og:*`, `twitter:*`, dynamic `<link rel="canonical">`, and `noindex, nofollow` on `/login`, `/register`, `/student`, `/admin`, and 404 routes.
-  - Factual Schema.org `Organization` / `EducationalOrganization` JSON-LD in `index.html`, `/public/robots.txt`, and `/public/sitemap.xml`.
+## 1. Project Overview
 
-## Local Development
+QuettaSoft is a website developed as a university semester project. It represents the concept of an IT services company that provides modern digital solutions to individuals, businesses, and organizations.
 
-```bash
-npm install
-npm run dev
-```
+The main purpose of this project is to create a professional and user-friendly website where visitors can explore available services, view pricing information, learn about the company, and contact the team.
 
-The development server runs on `http://localhost:3000`.
+## 2. Project Objectives
 
-### Environment Variables
+- To develop a professional website for an IT services company.
+- To present IT services in a clear and organized way.
+- To provide an interactive and user-friendly experience.
+- To implement user authentication and dashboard functionality.
+- To integrate Firebase for backend services.
+- To understand modern web development tools and technologies.
 
-Reference `.env.example` for optional runtime variables (`APP_URL`, `GEMINI_API_KEY`). Firebase client connectivity is configured in `firebase-applet-config.json`. Never commit secrets or API keys into client-side source files.
+## 3. Services Offered
 
-### Verification & Security Checks
+QuettaSoft presents the following IT services:
 
-```bash
-npm run lint
-npm run build
-npx eslint firestore.rules
-```
+1. Web Development
+2. Mobile App Development
+3. UI/UX Design
+4. E-Commerce Development
+5. Custom Software Development
+6. Digital Marketing
 
-## Security & Admin Setup Notes
+## 4. Main Website Features
 
-- Public visitors can submit enquiries (`create` only on `/inquiries`) and read only `published == true` catalog entries.
-- Course modules and lessons (`/courses/{courseId}/modules`, `/lessons`) are protected and readable only by students with an `approved` or `completed` enrolment for that course, or by verified administrators.
-- Students can only read and update their own `users/{uid}` display details and their own `lessonProgress` records; they cannot self-assign `role: 'admin'` or inspect other users' data.
-- Initial administrator bootstrap uses `am0772764@gmail.com` via verified Google Sign-In; additional admins can be granted via `/admins/{uid}` documents.
+The website includes the following features:
 
-## Explicitly Deferred / Out of Scope
+- Homepage with company introduction.
+- Services section displaying available IT solutions.
+- Interactive pricing calculator.
+- Portfolio section presenting project concepts.
+- User registration and login system.
+- User dashboard.
+- Contact form for customer inquiries.
+- Google Sheets integration for handling submitted information.
+- Dark and light mode.
+- Responsive design for different screen sizes.
 
-- Automated payment gateway processing (only manual payment/reference notes recorded by admins).
-- Live video conferencing or real-time live chat support agents.
-- Native mobile apps (iOS/Android).
-- Unauthenticated or ungrounded AI chatbots (any future AI capability must run exclusively through server-side APIs grounded in approved QuettaSoft data).
+## 5. Technologies Used
+
+The following technologies and tools were used during development:
+
+- HTML – Website structure.
+- CSS – Website styling and layout.
+- JavaScript – Interactive functionality.
+- Google AI Studio – Assistance with website development.
+- Firebase Authentication – User registration and login.
+- Firebase Firestore – Database management.
+- Google Sheets API – Form data integration.
+- GitHub – Source code hosting and project management.
+
+## 6. Website Design
+
+The website uses a modern and simple design approach. The main colour scheme includes:
+
+- Deep Navy: #0A1931
+- Teal: #00C2A8
+- White: #FFFFFF
+- Light Grey: #F4F6F8
+
+The design focuses on readability, easy navigation, attractive elements, and a responsive user experience.
+
+## 7. Project Development
+
+The project was developed in different stages, starting with planning and requirement analysis. After preparing the Project Requirements Document (PRD), the website structure and design were developed.
+
+Firebase was integrated to support authentication and database functionality. Additional features were implemented to improve user interaction and website usability.
+
+GitHub was used to maintain and showcase the project source code.
+
+## 8. Future Improvements
+
+The project can be improved in the future by adding:
+
+- An administrative dashboard.
+- Online service booking.
+- Online payment integration.
+- Student registration and online courses.
+- More portfolio projects.
+- Advanced customer management features.
+- Improved security and performance.
+
+## 9. Conclusion
+
+QuettaSoft is an academic semester project that provides practical experience in website development, database integration, authentication, and modern development tools.
+
+This project demonstrates how different technologies can be combined to create a functional website for an IT services company. It also provides a foundation for future improvements and real-world applications.
+
+**Project Tagline:**
+
+"Building Digital Solutions for a Smarter Future."
